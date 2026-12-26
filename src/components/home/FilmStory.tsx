@@ -159,14 +159,14 @@ export function FilmStory() {
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,var(--film)_37%,transparent_68%),linear-gradient(to_bottom,var(--film)_3rem,transparent_7rem)] lg:bg-[linear-gradient(to_right,rgb(7_15_11/0.66),rgb(7_15_11/0.3)_36%,transparent_58%),linear-gradient(to_top,rgb(7_15_11/0.6),transparent_30%),linear-gradient(to_bottom,rgb(7_15_11/0.8)_6svh,transparent_20svh)]"
         />
 
-        <div data-words className={`${container} pointer-events-none relative flex h-full flex-col justify-end pb-24 lg:pb-36`}>
+        <div data-words className={`${container} pointer-events-none relative flex h-full flex-col justify-end pb-24 lg:pb-[calc(6svh+7rem)]`}>
           <div className="grid items-end lg:w-[50%]">
             <Beat active={index === 0} first>
               <h1 className="font-display text-[min(10.6vw,4.2rem)] font-semibold leading-[1.12] tracking-[-0.035em] whitespace-nowrap lg:text-[clamp(2.8rem,4.6vw,6rem)]">
                 {[copy.hero.titleTop, copy.hero.titleBottom].map((line) => (
                   <span key={line} className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
                     <span data-title-line className="block">
-                      {line}
+                      {line}{" "}
                     </span>
                   </span>
                 ))}
@@ -202,7 +202,7 @@ export function FilmStory() {
         <nav
           aria-label={copy.story.label}
           data-words
-          className={`absolute inset-x-0 bottom-3 z-10 transition-opacity duration-500 lg:bottom-9 ${
+          className={`absolute inset-x-0 bottom-3 z-10 transition-opacity duration-500 lg:bottom-[calc(6svh+0.75rem)] ${
             index === 0 ? "pointer-events-none opacity-0" : ""
           }`}
           inert={index === 0}
@@ -228,7 +228,7 @@ export function FilmStory() {
         </nav>
 
         <div data-words>
-          <FilmPauseButton className="right-3 bottom-3 max-[349px]:hidden sm:right-6 lg:right-10 lg:bottom-9" />
+          <FilmPauseButton className="right-3 bottom-3 max-[349px]:hidden sm:right-6 lg:right-10 lg:bottom-[calc(6svh+0.75rem)]" />
         </div>
 
         <div data-dark aria-hidden className="pointer-events-none absolute inset-0 bg-[var(--film)] opacity-0" />
