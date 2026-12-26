@@ -1,15 +1,14 @@
-import { B2BSolutions } from "@/components/sections/B2BSolutions";
-import { FoodPricingSection } from "@/components/sections/FoodPricingSection";
-import { Hero3D } from "@/components/sections/Hero3D";
-import { HowItWorksStrip } from "@/components/sections/HowItWorksStrip";
-import { LandingChatbot } from "@/components/sections/LandingChatbot";
-import { PlatformHub } from "@/components/sections/PlatformHub";
+import { AskSection } from "@/components/home/AskSection";
+import { CloseSection } from "@/components/home/CloseSection";
+import { FaqSection } from "@/components/home/FaqSection";
+import { FilmStory } from "@/components/home/FilmStory";
+import { FoodPriceSection } from "@/components/home/FoodPriceSection";
+import { FoundersSection } from "@/components/home/FoundersSection";
+import { OfferSection } from "@/components/home/OfferSection";
+import { PartnersSection } from "@/components/home/PartnersSection";
+import { ProfileSection } from "@/components/home/ProfileSection";
+import { ReviewsSection } from "@/components/home/ReviewsSection";
 import { ScarcityBar } from "@/components/sections/ScarcityBar";
-import { TrustStrip } from "@/components/sections/TrustStrip";
-import { ValueComparisonSection } from "@/components/sections/ValueComparisonSection";
-import { HomeFaqSection } from "@/components/sections/HomeFaqSection";
-import { WaitlistSection } from "@/components/sections/WaitlistSection";
-import { SocialProof } from "@/components/marketing/SocialProof";
 import { StickyMobileCta } from "@/components/layout/StickyMobileCta";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import type { Metadata } from "next";
@@ -27,19 +26,19 @@ export const dynamic = "force-dynamic";
 export default function Home() {
   return (
     <>
-      <main className="flex-1 bg-[var(--background-main)] pb-20 lg:pb-0">
-        <Hero3D />
-        <ScarcityBar />
-        <ValueComparisonSection />
-        <FoodPricingSection />
-        <HowItWorksStrip />
-        <PlatformHub variant="home" />
-        <LandingChatbot />
-        <SocialProof />
-        <HomeFaqSection />
-        <B2BSolutions />
-        <TrustStrip />
-        <WaitlistSection />
+      <main className="flex-1">
+        <FilmStory />
+        <ProfileSection />
+        <AskSection />
+        <FoodPriceSection />
+        <FoundersSection />
+        <OfferSection />
+        <ReviewsSection />
+        <FaqSection />
+        <PartnersSection />
+        <CloseSection>
+          <ScarcityBar />
+        </CloseSection>
       </main>
       <SiteFooter />
       <StickyMobileCta />

@@ -8,11 +8,11 @@ import {
   Cpu,
   Droplets,
   MapPin,
-  Radio,
   Wifi,
 } from "lucide-react";
+import { FilmHero } from "@/components/film/FilmHero";
+import { lead, lightButton, textLink } from "@/components/home/styles";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { PageHero } from "@/components/marketing/PageHero";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -28,47 +28,26 @@ const FEATURE_ICONS: Record<CollarFeature["icon"], typeof MapPin> = {
 };
 
 export function SmartCollarPageContent() {
-  const { dict, locale } = useLocale();
+  const { locale } = useLocale();
   const copy = getSmartCollarContent(locale);
 
   return (
     <>
       <main className="flex-1 bg-[var(--background-main)]">
-        <PageHero
-          eyebrow={copy.eyebrow}
-          title={copy.title}
-          subtitle={copy.subtitle}
-        />
+        <FilmHero shot="collar" title={copy.title} body={copy.subtitle}>
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2">
+            <Link href="/onboarding/platform" className={lightButton}>
+              {copy.ctaWaitlist}
+            </Link>
+            <span className="text-base text-[#dfe8df]">{copy.comingSoonBadge}</span>
+          </div>
+        </FilmHero>
 
-        <section className="mx-auto max-w-3xl px-6 pb-4 lg:px-8">
-          <RevealOnScroll>
-            <div className="rounded-[2rem] border border-[var(--border-light)] bg-white p-8 text-center shadow-soft">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-accent-soft)] text-[var(--brand-primary)]">
-                <Radio className="h-7 w-7" aria-hidden />
-              </span>
-              <p className="mt-4 text-xs font-bold uppercase tracking-wider text-[var(--terracotta)]">
-                {copy.comingSoonBadge}
-              </p>
-              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-body)]">
-                {copy.intro}
-              </p>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  href="/onboarding/platform"
-                  className="group inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-[var(--brand-primary-hover)]"
-                >
-                  {copy.ctaWaitlist}
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-                <Link
-                  href="/faq?category=collar"
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-light)] bg-white px-6 py-3 text-sm font-semibold text-[var(--brand-primary)] transition-all duration-300 hover:border-[var(--brand-primary)]/30"
-                >
-                  {copy.ctaFaq}
-                </Link>
-              </div>
-            </div>
-          </RevealOnScroll>
+        <section className="mx-auto max-w-3xl px-6 pt-16 lg:px-8 lg:pt-24">
+          <p className={`${lead} text-[var(--text-body)]`}>{copy.intro}</p>
+          <Link href="/faq?category=collar" className={`${textLink} mt-4 text-[var(--brand-primary)]`}>
+            {copy.ctaFaq}
+          </Link>
         </section>
 
         <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-24">

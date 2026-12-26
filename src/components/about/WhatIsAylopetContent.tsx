@@ -4,12 +4,7 @@ import { SplitHero } from "@/components/japandi/SplitHero";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { getAbout } from "@/lib/content/about";
-import { IMAGES } from "@/lib/images";
-
-const HERO_ALT: Record<"ka" | "en", string> = {
-  ka: "ბედნიერი ძაღლი Japandi ინტერიერში, Aylopet",
-  en: "Happy dog in a Japandi interior, Aylopet",
-};
+import { getHomeCopy } from "@/lib/content/home";
 
 export function WhatIsAylopetContent() {
   const { locale } = useLocale();
@@ -19,8 +14,8 @@ export function WhatIsAylopetContent() {
       <main className="flex-1 bg-[var(--background-main)]">
         <SplitHero
           title={whatIs.title}
-          imageSrc={IMAGES.heroDogJapandi}
-          imageAlt={HERO_ALT[locale]}
+          imageSrc="/film/home.webp"
+          imageAlt={getHomeCopy(locale).profile.shot}
           priority
         >
           <p className="whitespace-pre-line">{whatIs.body}</p>

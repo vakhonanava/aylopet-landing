@@ -1,6 +1,7 @@
 "use server";
 
 import { createSupabaseAdmin } from "@/lib/supabase/server";
+import { isRateLimited } from "@/lib/security/rate-limit";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export interface WaitlistDuplicateCheck {
@@ -30,6 +31,11 @@ export async function checkWaitlistDuplicate(
     return { emailTaken: false, phoneTaken: false };
   }
 
+  // Answers "is this registered?", so a script could walk a list of addresses.
+  if (await isRateLimited("waitlist-check", 12)) {
+    return { emailTaken: false, phoneTaken: false };
+  }
+
   const supabase = createSupabaseAdmin();
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedPhone = normalizePhone(phone);
@@ -37,7 +43,9 @@ export async function checkWaitlistDuplicate(
   const { data: emailMatch } = await supabase
     .from("waitlist")
     .select("id")
-    .ilike("email", normalizedEmail)
+    // The input is a literal address: unescaped, "a%" would match a stranger's.
+    .ilike("email", normalizedEmail.replace(/[\\%_]/g, "\\$&"))
+    .limit(1)
     .maybeSingle();
 
   let phoneTaken = false;

@@ -1,6 +1,7 @@
 "use server";
 
 import { saveExpectationVote } from "@/lib/expectations/storage";
+import { isRateLimited } from "@/lib/security/rate-limit";
 import {
   expectationVoteSchema,
   type ExpectationStats,
@@ -22,6 +23,10 @@ export async function submitExpectationVote(
   if (!parsed.success) {
     const first = parsed.error.issues[0]?.message ?? "შეამოწმე ველები";
     return { ok: false, error: first };
+  }
+
+  if (await isRateLimited("expectation-vote", 6)) {
+    return { ok: false, error: "ძალიან ბევრი მცდელობა. სცადე ერთ წუთში." };
   }
 
   const email = parsed.data.email?.trim() || undefined;

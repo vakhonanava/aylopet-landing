@@ -271,6 +271,7 @@ export const ka: Dictionary = {
     privacy: "კონფიდენციალურობა",
     terms: "წესები და პირობები",
     cookies: "ქუქი ფაილები",
+    cookieSettings: "ქუქის პარამეტრები",
     accessibility: "ხელმისაწვდომობა",
     contact: "კონტაქტი",
   },

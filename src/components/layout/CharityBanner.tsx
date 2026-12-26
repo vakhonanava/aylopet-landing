@@ -4,14 +4,18 @@ import { Heart } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { scrollToWaitlist } from "@/lib/navigation";
 
-export function CharityBanner() {
+export function CharityBanner({ overFilm = false }: { overFilm?: boolean }) {
   const { dict } = useLocale();
 
   return (
     <button
       type="button"
       onClick={scrollToWaitlist}
-      className="w-full cursor-pointer border-b border-[var(--terracotta)]/15 bg-gradient-to-r from-[var(--terracotta)]/8 via-[var(--brand-accent-soft)] to-[var(--terracotta)]/8 transition-colors hover:from-[var(--terracotta)]/12 hover:to-[var(--terracotta)]/12"
+      className={`w-full cursor-pointer border-b transition-colors ${
+        overFilm
+          ? "border-white/10 hover:bg-white/5"
+          : "border-[var(--terracotta)]/15 bg-gradient-to-r from-[var(--terracotta)]/8 via-[var(--brand-accent-soft)] to-[var(--terracotta)]/8 hover:from-[var(--terracotta)]/12 hover:to-[var(--terracotta)]/12"
+      }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-2.5 px-4 py-2 text-center">
         <span

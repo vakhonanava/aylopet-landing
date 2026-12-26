@@ -1,13 +1,10 @@
 import { del } from "@vercel/blob";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { deletePetDocument } from "@/lib/platform/supabase";
-import { deleteLabReport } from "@/lib/lab-reports/repository";
 import { createClient } from "@/utils/supabase/server";
 
 const BLOB_REPORT_PATH_PATTERN =
   /^lab-results\/[a-zA-Z0-9_-]{1,80}\/[^/]{1,240}$/;
-const LEGACY_SUPABASE_REPORT_PATH_PATTERN =
-  /^[a-zA-Z0-9_-]{1,80}\/[^/]{1,240}$/;
 const PLATFORM_FILE_PATH_PATTERN =
   /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[^/]{1,240}$/i;
 
@@ -75,19 +72,13 @@ export async function DELETE(request: Request) {
       return Response.json({ ok: true });
     }
 
-    if (!LEGACY_SUPABASE_REPORT_PATH_PATTERN.test(pathname)) {
-      return Response.json({ error: "Invalid report pathname." }, { status: 400 });
-    }
+    // Older reports carry no owner, so there is nobody to authorise a delete for.
+    return Response.json({ error: "Invalid report pathname." }, { status: 400 });
+  }
 
-    try {
-      await deleteLabReport(pathname);
-      return Response.json({ ok: true });
-    } catch {
-      return Response.json(
-        { error: "ფაილის წაშლა ვერ მოხერხდა. სცადე თავიდან." },
-        { status: 500 },
-      );
-    }
+  // Blob files have no owner either; this mode exists for local development.
+  if (process.env.NODE_ENV === "production") {
+    return Response.json({ error: "Sign in required." }, { status: 401 });
   }
 
   if (!BLOB_REPORT_PATH_PATTERN.test(pathname)) {

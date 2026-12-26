@@ -168,7 +168,7 @@ export function VetVisitsPanel({ pet }: { pet: Pet }) {
                       {formatDate(visit.visitedAt)} ·{" "}
                       {VET_VISIT_REASON_LABELS[visit.reason]}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-600">
                       {[visit.clinicName, visit.vetName]
                         .filter(Boolean)
                         .join(", ") || "კლინიკა მითითებული არ არის"}
@@ -261,7 +261,7 @@ export function VetVisitsPanel({ pet }: { pet: Pet }) {
                         !visit.diagnosis &&
                         !visit.treatment &&
                         !visit.note ? (
-                          <p className="text-slate-400">
+                          <p className="text-slate-600">
                             დამატებითი დეტალები არ არის.
                           </p>
                         ) : null}
@@ -337,7 +337,7 @@ export function VetVisitsPanel({ pet }: { pet: Pet }) {
                       className={`cursor-pointer rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
                         reason === option
                           ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-                          : "border-[#e5e7eb] bg-white text-slate-500 hover:border-[var(--brand-primary)]/30"
+                          : "border-[#e5e7eb] bg-white text-slate-600 hover:border-[var(--brand-primary)]/30"
                       }`}
                     >
                       {VET_VISIT_REASON_LABELS[option]}
@@ -397,7 +397,7 @@ export function VetVisitsPanel({ pet }: { pet: Pet }) {
                       className={`cursor-pointer rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
                         outcome === option
                           ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-                          : "border-[#e5e7eb] bg-white text-slate-500 hover:border-[var(--brand-primary)]/30"
+                          : "border-[#e5e7eb] bg-white text-slate-600 hover:border-[var(--brand-primary)]/30"
                       }`}
                     >
                       {VET_VISIT_OUTCOME[option].label}

@@ -9,6 +9,7 @@ import {
   SUPPORT_PHONE_DISPLAY,
   WHATSAPP_GROUP_URL,
 } from "@/lib/constants/marketing";
+import { openCookieSettings } from "@/lib/cookie-consent";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { AylopetLogo } from "@/components/brand/AylopetLogo";
 import { PulsingStatusDot } from "@/components/japandi/PulsingStatusDot";
@@ -22,7 +23,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t border-[var(--border-light)] bg-[var(--background-main)] py-16">
-      <div className="mx-auto grid max-w-6xl gap-12 px-6 sm:grid-cols-2 lg:grid-cols-5 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-5 lg:px-10">
         <div className="sm:col-span-2 lg:col-span-1">
           <AylopetLogo href="/" size="sm" />
           <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -140,32 +141,39 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="mx-auto mt-12 flex max-w-6xl flex-col items-center justify-between gap-4 border-t border-[var(--border-light)] px-6 pt-8 sm:flex-row lg:px-8">
-        <p className="text-sm text-[var(--text-tertiary)]">
+      <div className="mx-auto mt-12 flex max-w-7xl flex-col items-center justify-between gap-4 border-t border-[var(--border-light)] px-5 pt-8 sm:flex-row sm:px-8 lg:px-10">
+        <p className="text-sm text-[var(--text-secondary)]">
           © {new Date().getFullYear()} {BRAND.name}. {f.rights}
         </p>
         <nav aria-label={f.legal} className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Link
             href="/privacy"
-            className="text-xs text-[var(--text-tertiary)] transition-colors hover:text-[var(--brand-primary)]"
+            className="text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--brand-primary)]"
           >
             {f.privacy}
           </Link>
           <Link
             href="/terms"
-            className="text-xs text-[var(--text-tertiary)] transition-colors hover:text-[var(--brand-primary)]"
+            className="text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--brand-primary)]"
           >
             {f.terms}
           </Link>
           <Link
             href="/cookies"
-            className="text-xs text-[var(--text-tertiary)] transition-colors hover:text-[var(--brand-primary)]"
+            className="text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--brand-primary)]"
           >
             {f.cookies}
           </Link>
+          <button
+            type="button"
+            onClick={openCookieSettings}
+            className="cursor-pointer text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--brand-primary)]"
+          >
+            {f.cookieSettings}
+          </button>
           <Link
             href="/accessibility"
-            className="text-xs text-[var(--text-tertiary)] transition-colors hover:text-[var(--brand-primary)]"
+            className="text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--brand-primary)]"
           >
             {f.accessibility}
           </Link>

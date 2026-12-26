@@ -96,7 +96,7 @@ export function MicrochipSosCard({ pet }: { pet: Pet }) {
         <button
           type="button"
           onClick={toggleEditing}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e7eb] px-3.5 py-2 text-xs font-medium text-slate-500 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e7eb] px-3.5 py-2 text-xs font-medium text-slate-600 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
         >
           {editing ? (
             <>
@@ -113,7 +113,7 @@ export function MicrochipSosCard({ pet }: { pet: Pet }) {
       <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-start">
         <div className="min-w-0 space-y-3">
           <div className="rounded-2xl bg-[#FAFAF8] px-4 py-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+            <p className="text-sm font-medium text-slate-600">
               ჩიპის ნომერი
             </p>
             <p className="mt-1 break-all font-mono text-lg font-semibold tracking-tight text-[var(--brand-primary)]">
@@ -126,27 +126,27 @@ export function MicrochipSosCard({ pet }: { pet: Pet }) {
               tone={MICROCHIP_STATUS[registration?.status ?? "unchecked"]}
             />
             {registration?.registryName ? (
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-600">
                 {registration.registryName}
               </span>
             ) : null}
             {registration?.verifiedAt ? (
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-600">
                 შემოწმდა {formatDate(registration.verifiedAt)}
               </span>
             ) : null}
           </div>
 
         <div className="space-y-2 rounded-2xl border border-[#e5e7eb] px-4 py-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+          <p className="text-sm font-medium text-slate-600">
             მეპატრონე
           </p>
           <p className="flex items-center gap-2 text-sm font-medium text-[var(--brand-primary)]">
-            <User className="h-4 w-4 shrink-0 text-slate-400" />
+            <User className="h-4 w-4 shrink-0 text-slate-600" />
             <span className="min-w-0 break-words">{contact.name || "·"}</span>
           </p>
           <p className="flex items-center gap-2 text-sm">
-            <Phone className="h-4 w-4 shrink-0 text-slate-400" />
+            <Phone className="h-4 w-4 shrink-0 text-slate-600" />
             {contact.phone ? (
               <a
                 href={telHref(contact.phone)}
@@ -155,11 +155,11 @@ export function MicrochipSosCard({ pet }: { pet: Pet }) {
                 {contact.phone}
               </a>
             ) : (
-              <span className="text-slate-400">·</span>
+              <span className="text-slate-600">·</span>
             )}
           </p>
           <p className="flex items-start gap-2 text-sm text-slate-600">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-600" />
             <span className="min-w-0 break-words">{contact.address || "·"}</span>
           </p>
         </div>
@@ -175,14 +175,14 @@ export function MicrochipSosCard({ pet }: { pet: Pet }) {
           <button
             type="button"
             onClick={downloadQr}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-[var(--brand-primary)]"
+            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600 transition-colors hover:text-[var(--brand-primary)]"
           >
             <Download className="h-3.5 w-3.5" /> QR-ის ჩამოტვირთვა
           </button>
           <Link
             href={`/dashboard/pets/${pet.id}/sos-card`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-[var(--brand-primary)]"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 transition-colors hover:text-[var(--brand-primary)]"
           >
             <FileText className="h-3.5 w-3.5" /> სრული ბარათი (PDF)
           </Link>
@@ -254,7 +254,7 @@ export function MicrochipSosCard({ pet }: { pet: Pet }) {
                       className={`cursor-pointer rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
                         status === option
                           ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-                          : "border-[#e5e7eb] bg-white text-slate-500 hover:border-[var(--brand-primary)]/30"
+                          : "border-[#e5e7eb] bg-white text-slate-600 hover:border-[var(--brand-primary)]/30"
                       }`}
                     >
                       {MICROCHIP_STATUS[option].label}
@@ -267,7 +267,7 @@ export function MicrochipSosCard({ pet }: { pet: Pet }) {
                 <p className="text-sm font-semibold text-[var(--brand-primary)]">
                   მეპატრონის კონტაქტი
                 </p>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-slate-600">
                   შევსებულია პროფილიდან — შეამოწმე და საჭიროების შემთხვევაში შეცვალე.
                 </p>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">

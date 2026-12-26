@@ -11,24 +11,26 @@
     "apply:supabase": "node scripts/apply-supabase-platform.mjs"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@hookform/resolvers": "^5.4.0",
-    "@next/third-parties": "16.2.7",
+    "@next/third-parties": "^16.5.3",
     "@radix-ui/react-radio-group": "^1.4.0",
     "@radix-ui/react-slider": "^1.4.0",
     "@radix-ui/react-tabs": "^1.1.14",
     "@supabase/server": "^1.4.0",
     "@supabase/ssr": "^0.12.3",
     "@supabase/supabase-js": "^2.110.8",
-    "@vercel/blob": "^2.5.0",
+    "@vercel/blob": "^3.0.1",
     "framer-motion": "^12.40.0",
+    "gsap": "^3.15.1",
     "lucide-react": "^1.17.0",
-    "next": "16.2.7",
-    "pdfjs-dist": "^5.7.284",
+    "next": "^16.5.3",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.78.0",
     "three": "^0.185.1",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -37,7 +39,7 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.185.1",
     "eslint": "^9",
-    "eslint-config-next": "16.2.7",
+    "eslint-config-next": "^16.5.3",
     "pg": "^8.16.3",
     "tailwindcss": "^4",
     "typescript": "^5"

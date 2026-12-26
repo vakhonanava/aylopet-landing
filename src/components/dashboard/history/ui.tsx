@@ -35,20 +35,18 @@ export function SectionCard({
     <motion.section
       id={id}
       // Offsets the sticky section nav so anchor jumps don't hide the heading.
-      className="scroll-mt-28 rounded-[2rem] border border-[#e5e7eb] bg-white p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] sm:p-7"
+      className="scroll-mt-28 rounded-3xl bg-white p-5 sm:p-7"
       {...sectionMotion}
     >
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-primary)]/[0.07] text-[var(--brand-primary)]">
-            <Icon className="h-[18px] w-[18px]" />
-          </span>
+          <Icon className="mt-1 h-6 w-6 shrink-0 text-[var(--brand-primary)]" strokeWidth={1.75} aria-hidden />
           <div className="min-w-0">
-            <h2 className="text-lg font-bold tracking-tight text-[var(--brand-primary)]">
+            <h2 className="text-xl font-semibold text-[var(--forest-deep)]">
               {title}
             </h2>
             {description ? (
-              <p className="mt-0.5 text-sm text-slate-500">{description}</p>
+              <p className="mt-0.5 text-base text-slate-600">{description}</p>
             ) : null}
           </div>
         </div>
@@ -71,7 +69,6 @@ export function SectionCard({
 export function GroupSection({
   id,
   icon: Icon,
-  eyebrow,
   title,
   description,
   defaultOpen = false,
@@ -79,7 +76,6 @@ export function GroupSection({
 }: {
   id: string;
   icon: LucideIcon;
-  eyebrow: string;
   title: string;
   description: string;
   defaultOpen?: boolean;
@@ -93,7 +89,7 @@ export function GroupSection({
       id={id}
       {...sectionMotion}
       open={defaultOpen}
-      className="group/acc scroll-mt-28 rounded-[2rem] border border-[#eceae5] bg-white p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] sm:p-7"
+      className="group/acc scroll-mt-28 rounded-3xl bg-white p-5 sm:p-7"
     >
       <summary
         className="flex cursor-pointer list-none items-start justify-between gap-3 [&::-webkit-details-marker]:hidden"
@@ -111,22 +107,17 @@ export function GroupSection({
         }}
       >
         <div className="flex items-start gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-primary)] text-white shadow-[0_10px_24px_rgba(0,0,0,0.12)]">
-            <Icon className="h-5 w-5" />
-          </span>
+          <Icon className="mt-1 h-7 w-7 shrink-0 text-[var(--brand-primary)]" strokeWidth={1.75} aria-hidden />
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-slate-400 uppercase">
-              სექცია {eyebrow}
-            </p>
-            <h2 className="mt-0.5 text-xl font-bold tracking-tight text-[#1c1c1c] sm:text-2xl">
+            <h2 className="font-display text-2xl font-semibold text-[var(--forest-deep)] sm:text-3xl">
               {title}
             </h2>
-            <p className="mt-1 max-w-2xl text-sm text-slate-500">
+            <p className="mt-1 max-w-2xl text-base text-slate-600">
               {description}
             </p>
           </div>
         </div>
-        <ChevronDown className="mt-2 h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 group-open/acc:rotate-180" />
+        <ChevronDown className="mt-2 h-5 w-5 shrink-0 text-slate-600 transition-transform duration-200 group-open/acc:rotate-180" />
       </summary>
 
       <div className="mt-6 flex flex-col gap-5 border-t border-[#eceae5] pt-6">
@@ -165,13 +156,13 @@ export function DataField({
 }) {
   return (
     <div className="rounded-2xl bg-[#FAFAF8] px-4 py-3">
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
+      <dt className="text-sm font-medium text-slate-600">
         {label}
       </dt>
       <dd className="mt-1 text-sm font-semibold text-[var(--brand-primary)]">
         {value}
       </dd>
-      {hint ? <p className="mt-0.5 text-xs text-slate-400">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-xs text-slate-600">{hint}</p> : null}
     </div>
   );
 }
@@ -191,19 +182,19 @@ export function MetricTile({
 }) {
   return (
     <div className="rounded-2xl border border-[#eceae5] bg-white px-4 py-4">
-      <div className="flex items-center gap-2 text-slate-400">
+      <div className="flex items-center gap-2 text-slate-600">
         <Icon className="h-4 w-4" />
-        <span className="text-xs font-medium uppercase tracking-wide">
+        <span className="text-sm font-medium">
           {label}
         </span>
       </div>
       <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--brand-primary)]">
         {value}
         {unit ? (
-          <span className="ml-1 text-sm font-medium text-slate-400">{unit}</span>
+          <span className="ml-1 text-sm font-medium text-slate-600">{unit}</span>
         ) : null}
       </p>
-      {sub ? <p className="mt-0.5 text-xs text-slate-400">{sub}</p> : null}
+      {sub ? <p className="mt-0.5 text-xs text-slate-600">{sub}</p> : null}
     </div>
   );
 }
@@ -229,7 +220,7 @@ export function EmptyState({
       <Icon className="h-8 w-8 text-slate-300" />
       <div>
         <p className="text-sm font-semibold text-slate-600">{title}</p>
-        <p className="mx-auto mt-1 max-w-sm text-sm text-slate-400">{body}</p>
+        <p className="mx-auto mt-1 max-w-sm text-sm text-slate-600">{body}</p>
       </div>
       {action}
     </div>

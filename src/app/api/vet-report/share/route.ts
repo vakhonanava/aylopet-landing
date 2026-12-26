@@ -53,11 +53,16 @@ export async function POST(request: Request) {
     return Response.json({ error: "Pet not found." }, { status: 403 });
   }
 
+  const requestedDays = Number(body.expiresInDays);
+  const expiresInDays = Number.isFinite(requestedDays)
+    ? Math.min(Math.max(Math.round(requestedDays), 1), 90)
+    : undefined;
+
   const { token, expiresAt, error } = await createVetReportShareInSupabase(
     supabase,
     user.id,
     petId,
-    { expiresInDays: body.expiresInDays },
+    { expiresInDays },
   );
 
   if (error || !token) {

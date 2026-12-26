@@ -13,6 +13,7 @@ import {
   textInput,
 } from "@/components/dashboard/FormControls";
 import type { Pet } from "@/lib/dashboard";
+import { getAttentionItems } from "@/lib/pet-overview";
 import { petToPayload, type PetProfilePayload } from "@/lib/platform/pet-persistence";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 
@@ -27,6 +28,8 @@ export function DashboardPetCard({ pet }: { pet: Pet }) {
   const [draft, setDraft] = useState<PetProfilePayload>(() => petToPayload(pet));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [attention] = getAttentionItems(pet);
 
   const openEditor = () => {
     setDraft(petToPayload(pet));
@@ -54,7 +57,7 @@ export function DashboardPetCard({ pet }: { pet: Pet }) {
 
   if (editing) {
     return (
-      <div className="rounded-[2rem] border border-[var(--brand-primary)]/25 bg-white p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+      <div className="rounded-3xl border border-[var(--brand-primary)]/25 bg-white p-5">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-sm font-semibold text-[var(--brand-primary)]">
             {pet.name} · ინფორმაციის რედაქტირება
@@ -63,7 +66,7 @@ export function DashboardPetCard({ pet }: { pet: Pet }) {
             type="button"
             onClick={() => setEditing(false)}
             aria-label="დახურვა"
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-50 hover:text-[var(--brand-primary)]"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-50 hover:text-[var(--brand-primary)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -143,7 +146,7 @@ export function DashboardPetCard({ pet }: { pet: Pet }) {
           <button
             type="button"
             onClick={() => setEditing(false)}
-            className="cursor-pointer rounded-full border border-[#e5e7eb] px-5 py-2.5 text-sm font-medium text-slate-500 transition-colors hover:text-[var(--brand-primary)]"
+            className="cursor-pointer rounded-full border border-[#e5e7eb] px-5 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:text-[var(--brand-primary)]"
           >
             გაუქმება
           </button>
@@ -153,12 +156,12 @@ export function DashboardPetCard({ pet }: { pet: Pet }) {
   }
 
   return (
-    <div className="group relative rounded-[2rem] border border-[#e5e7eb] bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_40px_rgb(0,0,0,0.06)]">
+    <div className="group relative rounded-3xl bg-white">
       <Link
         href={`/dashboard/pets/${pet.id}`}
-        className="flex items-center gap-4 p-5"
+        className="flex items-center gap-5 p-6"
       >
-        <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-slate-400">
+        <span className="flex size-16 shrink-0 sm:size-20 items-center justify-center overflow-hidden rounded-full bg-[#dfe9dd] text-slate-600">
           {pet.avatarUrl ? (
             <Image
               src={pet.avatarUrl}
@@ -172,13 +175,30 @@ export function DashboardPetCard({ pet }: { pet: Pet }) {
             <Dog className="h-7 w-7" />
           )}
         </span>
-        <div className="min-w-0 flex-1 pr-8">
-          <h3 className="font-bold text-[var(--brand-primary)]">{pet.name}</h3>
-          <p className="truncate text-sm text-slate-500">
-            {pet.breed}, {pet.weightKg}kg
+        <div className="min-w-0 flex-1">
+          <h3 className="font-display text-2xl font-semibold text-[var(--forest-deep)]">{pet.name}</h3>
+          <p className="truncate text-base text-slate-600">
+            {pet.breed} · {pet.weightKg} კგ
+          </p>
+          <p
+            className={`mt-1.5 text-base font-medium ${
+              attention?.tone === "urgent"
+                ? "text-[#a8482a]"
+                : attention
+                  ? "text-[#8a6a14]"
+                  : "text-[var(--brand-primary)]"
+            }`}
+          >
+            <span className="min-w-0">
+              {attention
+                ? `${attention.title}: ${attention.detail}`
+                : pet.vaccines.length > 0
+                  ? "ყველაფერი წესრიგშია"
+                  : "ვაქცინები ჯერ არ არის ჩაწერილი"}
+            </span>
           </p>
         </div>
-        <ArrowRight className="h-5 w-5 shrink-0 text-slate-300 transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-[var(--brand-primary)]" />
+        <ArrowRight className="hidden h-5 w-5 shrink-0 text-slate-600 sm:block transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-[var(--brand-primary)]" />
       </Link>
 
       {/* Sibling to the Link, not nested inside it, so this click never
@@ -187,7 +207,7 @@ export function DashboardPetCard({ pet }: { pet: Pet }) {
         type="button"
         onClick={openEditor}
         aria-label={`${pet.name}, ინფორმაციის რედაქტირება`}
-        className="absolute right-3 top-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-slate-300 shadow-sm ring-1 ring-[#e5e7eb] transition-colors hover:text-[var(--brand-primary)]"
+        className="absolute right-2 top-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-slate-600 transition-colors hover:text-[var(--brand-primary)]"
       >
         <Pencil className="h-3.5 w-3.5" />
       </button>

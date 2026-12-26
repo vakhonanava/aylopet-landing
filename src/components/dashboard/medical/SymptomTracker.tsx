@@ -137,7 +137,7 @@ export function SymptomTracker({ pet }: { pet: Pet }) {
 
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-500">
+      <p className="mb-4 text-sm text-slate-600">
         აირჩიე სიმპტომი და სიმძიმის დონე. დანარჩენი ავტომატურად ჩაიწერება.
       </p>
 
@@ -283,11 +283,11 @@ export function SymptomTracker({ pet }: { pet: Pet }) {
 
       <div className="mt-6 flex flex-col gap-6">
         {grouped.length === 0 && (
-          <p className="py-4 text-sm text-slate-400">ჯერ არ არის ჩანაწერი.</p>
+          <p className="py-4 text-sm text-slate-600">ჯერ არ არის ჩანაწერი.</p>
         )}
         {grouped.map(([day, logs]) => (
           <div key={day}>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <p className="mb-2 text-sm font-semibold text-slate-600">
               {day}
             </p>
             <div className="flex flex-col gap-2">
@@ -307,12 +307,12 @@ export function SymptomTracker({ pet }: { pet: Pet }) {
                             {log.symptomType}
                           </h4>
                           {level && (
-                            <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${level.colorClass}`}>
+                            <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${level.colorClass}`}>
                               {level.label}
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-slate-400">{formatTime(log.loggedAt)}</p>
+                        <p className="mt-0.5 text-xs text-slate-600">{formatTime(log.loggedAt)}</p>
                       </div>
                       <button
                         type="button"

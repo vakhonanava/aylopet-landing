@@ -273,6 +273,7 @@ export const en: Dictionary = {
     privacy: "Privacy Policy",
     terms: "Terms of Use",
     cookies: "Cookie Policy",
+    cookieSettings: "Cookie settings",
     accessibility: "Accessibility",
     contact: "Contact",
   },

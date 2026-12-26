@@ -33,7 +33,7 @@ export function Sidebar() {
               className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-colors ${
                 active
                   ? "bg-[var(--brand-primary)]/[0.06] text-[var(--brand-primary)]"
-                  : "text-slate-500 hover:bg-slate-50 hover:text-[var(--brand-primary)]"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-[var(--brand-primary)]"
               }`}
             >
               <item.icon className="h-[18px] w-[18px]" />
@@ -45,12 +45,12 @@ export function Sidebar() {
 
       <div className="mt-8">
         <div className="flex items-center justify-between px-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-sm font-semibold text-slate-600">
             ჩემი ძაღლები
           </span>
           <Link
             href="/dashboard/onboarding"
-            className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-[var(--brand-primary)]"
+            className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-[var(--brand-primary)]"
             aria-label="ახალი ძაღლის დამატება"
           >
             <Plus className="h-4 w-4" />
@@ -67,10 +67,10 @@ export function Sidebar() {
                 className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm transition-colors ${
                   active
                     ? "bg-[var(--brand-primary)]/[0.06] font-medium text-[var(--brand-primary)]"
-                    : "text-slate-500 hover:bg-slate-50 hover:text-[var(--brand-primary)]"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-[var(--brand-primary)]"
                 }`}
               >
-                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-slate-500">
+                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-slate-600">
                   {pet.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -98,7 +98,7 @@ export function Sidebar() {
             <p className="truncate text-sm font-medium text-[var(--brand-primary)]">
               {firstName || account?.name || displayName}
             </p>
-            <p className="truncate text-xs text-slate-400">
+            <p className="truncate text-xs text-slate-600">
               {account?.email ?? email}
             </p>
           </div>
@@ -106,7 +106,7 @@ export function Sidebar() {
         <div className="mt-1 flex flex-col gap-1">
           <Link
             href="/dashboard/settings"
-            className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-50 hover:text-[var(--brand-primary)]"
+            className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-[var(--brand-primary)]"
           >
             <Settings className="h-[18px] w-[18px]" />
             პარამეტრები
@@ -116,7 +116,7 @@ export function Sidebar() {
             onClick={() => {
               void signOut().then(() => router.push("/"));
             }}
-            className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-50 hover:text-[var(--brand-primary)]"
+            className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-[var(--brand-primary)]"
           >
             <LogOut className="h-[18px] w-[18px]" />
             გასვლა

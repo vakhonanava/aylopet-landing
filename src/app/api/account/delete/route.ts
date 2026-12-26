@@ -80,7 +80,8 @@ export async function POST(request: Request) {
     // waitlist.user_id is `on delete set null`, so the row would outlive the
     // account with the member's name, email and phone still on it.
     await admin.from("waitlist").delete().eq("user_id", user.id);
-    if (email) {
+    // Rows keyed only by email are cleared once the member has proved it is theirs.
+    if (email && user.email_confirmed_at) {
       await admin.from("waitlist").delete().eq("email", email);
       await admin.from("early_adopter_leads").delete().eq("email", email);
       await admin.from("project_expectations").delete().eq("email", email);

@@ -20,7 +20,7 @@ export default function DashboardLayout({
 }) {
   return (
     <DashboardProvider>
-      <div className="flex min-h-screen bg-[#FAFAF8]">
+      <div className="flex min-h-screen bg-[#eef2ec]">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <MobileTopBar />

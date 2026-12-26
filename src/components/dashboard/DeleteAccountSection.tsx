@@ -47,12 +47,12 @@ export function DeleteAccountSection() {
   };
 
   return (
-    <section className="mt-6 rounded-[2rem] border border-red-200 bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] sm:p-8">
+    <section className="mt-6 rounded-3xl border border-red-200 bg-white p-6 sm:p-8">
       <h2 className="flex items-center gap-2 text-base font-semibold text-red-700">
         <AlertTriangle className="h-[18px] w-[18px]" aria-hidden />
         ანგარიშის წაშლა
       </h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-slate-600">
         წაშლა შეუქცევადია · აღდგენა ვეღარ მოხერხდება.
       </p>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { safeInternalPath } from "@/lib/security/safe-path";
 import Link from "next/link";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -80,7 +81,8 @@ export function LoginForm({ nextPath = "/dashboard" }: LoginFormProps) {
       return;
     }
 
-    window.location.href = nextPath;
+    // `next` arrives in the URL: an unchecked value could be a javascript: link.
+    window.location.href = safeInternalPath(nextPath);
   };
 
   return (

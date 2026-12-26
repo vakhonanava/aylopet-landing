@@ -261,7 +261,7 @@ export function OwnerDnaForm({ pet, onDone }: OwnerDnaFormProps) {
                         className={`cursor-pointer rounded-full border px-3 py-2 text-xs font-medium transition-colors ${
                           risk.level === level
                             ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-                            : "border-[#e5e7eb] bg-white text-slate-500"
+                            : "border-[#e5e7eb] bg-white text-slate-600"
                         }`}
                       >
                         {GENETIC_LEVEL[level].label}
@@ -337,7 +337,7 @@ export function OwnerDnaForm({ pet, onDone }: OwnerDnaFormProps) {
         <button
           type="button"
           onClick={onDone}
-          className="cursor-pointer rounded-full border border-[#e5e7eb] px-5 py-2.5 text-sm font-medium text-slate-500 transition-colors hover:text-[var(--brand-primary)]"
+          className="cursor-pointer rounded-full border border-[#e5e7eb] px-5 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:text-[var(--brand-primary)]"
         >
           გაუქმება
         </button>

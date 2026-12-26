@@ -3,6 +3,8 @@
 :root {
   /* Platform palette · Organic Biophilic + Nature Distilled (UI UX Pro Max) */
   --forest-deep: #0d2e27;
+  /* The darkest green of the filmed shots · sections with film sit on it. */
+  --film: #09130e;
   --bone-alabaster: #fefdf9;
   --terracotta: #c67b5c;
   --terracotta-bright: #df6a41;
@@ -12,7 +14,7 @@
   --oat-soft: #f5f1e9;
   --sky-calm: #87ceeb;
 
-  --font-body: var(--font-nunito), "Nunito Sans", ui-sans-serif, system-ui,
+  --font-body: var(--font-nunito), "Nunito Sans", var(--font-georgian-sans), ui-sans-serif, system-ui,
     sans-serif;
 
   /* Surfaces */
@@ -90,7 +92,7 @@
   --color-terracotta: var(--terracotta);
 
   --font-sans: var(--font-body);
-  --font-display: var(--font-lora), "Lora", Georgia, "Times New Roman", serif;
+  --font-display: var(--font-lora), "Lora", var(--font-georgian-serif), Georgia, "Times New Roman", serif;
 
   --radius-bento: var(--radius-organic-lg);
 }
@@ -275,4 +277,66 @@ body {
   @page {
     margin: 12mm;
   }
+}
+
+/* Food price tool on the home page */
+.weight-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  cursor: grab;
+  background-color: transparent;
+  background-size: 100% 6px;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 999px;
+}
+.weight-range:active {
+  cursor: grabbing;
+}
+.weight-range:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.weight-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(60 20 5 / 0.35);
+}
+.weight-range::-moz-range-thumb {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(60 20 5 / 0.35);
+}
+
+/* The header while it floats over the opening film. */
+.over-film {
+  --text-primary: #ffffff;
+  --text-secondary: #dfe8df;
+  --brand-primary: #ffffff;
+  --forest-deep: #ffffff;
+  --background-secondary: rgb(255 255 255 / 0.14);
+  --brand-accent-soft: rgb(255 255 255 / 0.14);
+  background: linear-gradient(to bottom, rgb(5 12 9 / 0.62), transparent);
+}
+
+.over-film .language-toggle {
+  --brand-primary: #3a5a40;
+  background-color: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.22);
+}
+
+.over-film .glass-dropdown {
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b6b6b;
+  --brand-primary: #3a5a40;
+  --background-secondary: #f3efe8;
+  --brand-accent-soft: #edf2ee;
 }

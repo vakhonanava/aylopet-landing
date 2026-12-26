@@ -5,6 +5,7 @@ import {
   MAX_MEDICAL_FILE_BYTES,
   PET_MEDICAL_DOCS_BUCKET,
 } from "@/lib/platform/types";
+import { matchesDeclaredType } from "@/lib/security/file-signature";
 import { createClient } from "@/utils/supabase/server";
 
 export const runtime = "nodejs";
@@ -53,6 +54,13 @@ export async function POST(request: Request) {
 
   if (file.size > MAX_MEDICAL_FILE_BYTES) {
     return Response.json({ error: "File exceeds 10MB limit." }, { status: 400 });
+  }
+
+  if (!(await matchesDeclaredType(file))) {
+    return Response.json(
+      { error: "The file content does not match its type." },
+      { status: 400 },
+    );
   }
 
   if (!isPlatformPetId(petId)) {

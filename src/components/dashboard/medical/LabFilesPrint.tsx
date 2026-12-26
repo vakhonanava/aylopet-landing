@@ -20,7 +20,8 @@ async function renderPdfPages(url: string): Promise<string[]> {
     import.meta.url,
   ).toString();
 
-  const doc = await pdfjs.getDocument({ url }).promise;
+  const task = pdfjs.getDocument({ url });
+  const doc = await task.promise;
   const pages: string[] = [];
   for (let n = 1; n <= doc.numPages; n += 1) {
     const page = await doc.getPage(n);
@@ -34,7 +35,7 @@ async function renderPdfPages(url: string): Promise<string[]> {
     await page.render({ canvas, canvasContext: context, viewport }).promise;
     pages.push(canvas.toDataURL("image/jpeg", 0.85));
   }
-  await doc.destroy();
+  await task.destroy();
   return pages;
 }
 

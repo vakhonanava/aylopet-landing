@@ -44,23 +44,23 @@ export function BreedCombobox({
       } ${value ? "text-white" : "text-white/40"}`
     : `bg-white focus:ring-[var(--brand-primary)]/5 ${
         error ? "border-red-300" : "border-[#e5e7eb] focus:border-[var(--brand-primary)]/40"
-      } ${value ? "text-[var(--brand-primary)]" : "text-slate-400"}`;
+      } ${value ? "text-[var(--brand-primary)]" : "text-slate-600"}`;
 
   const panelClass = isDark
     ? "border-white/10 bg-[#111827] shadow-[0_8px_30px_rgba(0,0,0,0.35)]"
     : "border-[#e5e7eb] bg-white shadow-[0_8px_30px_rgb(0,0,0,0.08)]";
 
   const searchBorderClass = isDark ? "border-white/10" : "border-[#e5e7eb]";
-  const searchIconClass = isDark ? "text-white/40" : "text-slate-400";
+  const searchIconClass = isDark ? "text-white/40" : "text-slate-600";
   const searchInputClass = isDark
     ? "text-white placeholder:text-white/35"
     : "text-[var(--brand-primary)] placeholder:text-slate-400";
   const itemClass = isDark
     ? "text-white hover:bg-cyan-300/10"
     : "text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/[0.05]";
-  const subtitleClass = isDark ? "text-white/40" : "text-slate-400";
-  const emptyClass = isDark ? "text-white/40" : "text-slate-400";
-  const chevronClass = isDark ? "text-white/40" : "text-slate-400";
+  const subtitleClass = isDark ? "text-white/40" : "text-slate-600";
+  const emptyClass = isDark ? "text-white/40" : "text-slate-600";
+  const chevronClass = isDark ? "text-white/40" : "text-slate-600";
 
   const close = () => {
     setOpen(false);
@@ -154,7 +154,7 @@ export function ActivityRadioCards({
             onClick={() => onChange(opt.value)}
             className={`flex flex-col gap-1 rounded-2xl border p-4 text-left transition-all duration-200 ${
               active
-                ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/[0.04] shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
+                ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/[0.04]"
                 : "border-[#e5e7eb] bg-white hover:border-[var(--brand-primary)]/30"
             }`}
           >
@@ -170,7 +170,7 @@ export function ActivityRadioCards({
                 {active && <Check className="h-2.5 w-2.5 text-white" />}
               </span>
             </span>
-            <span className="text-xs leading-snug text-slate-500">
+            <span className="text-xs leading-snug text-slate-600">
               {opt.description}
             </span>
           </button>

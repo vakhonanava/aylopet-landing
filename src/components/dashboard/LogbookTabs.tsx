@@ -5,8 +5,6 @@ import * as Tabs from "@radix-ui/react-tabs";
 import * as Slider from "@radix-ui/react-slider";
 import {
   Activity,
-  AlertTriangle,
-  CalendarClock,
   Check,
   Pill,
   Plus,
@@ -27,25 +25,47 @@ import {
 } from "@/lib/dashboard";
 import { APPETITE_LABELS } from "@/lib/pet-history/labels";
 import type { AppetiteLevel } from "@/lib/pet-history/types";
+import { MOOD_ICONS } from "@/components/dashboard/mood-icons";
 import { sanitizeDecimal } from "@/components/ui/DecimalInput";
 
 const tabTrigger =
-  "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-500 transition-colors data-[state=active]:bg-[var(--brand-primary)] data-[state=active]:text-white";
+  "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition-colors data-[state=active]:bg-[#dfe9dd] data-[state=active]:text-[var(--forest-deep)]";
 
-export function LogbookTabs({ pet }: { pet: Pet }) {
+const LOGBOOK_TABS = ["vaccines", "supplements", "food", "mood"] as const;
+
+export type LogbookTab = (typeof LOGBOOK_TABS)[number];
+
+export function isLogbookTab(value: string): value is LogbookTab {
+  return (LOGBOOK_TABS as readonly string[]).includes(value);
+}
+
+export function LogbookTabs({
+  pet,
+  tab,
+  onTabChange,
+}: {
+  pet: Pet;
+  tab: LogbookTab;
+  onTabChange: (tab: LogbookTab) => void;
+}) {
   return (
     <section
-      id="logbook-vaccines"
-      className="rounded-[2rem] border border-[#e5e7eb] bg-white p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] sm:p-7"
+      id="logbook"
+      className="scroll-mt-28 rounded-3xl bg-white p-5 sm:p-7"
     >
-      <h2 className="mb-5 text-lg font-bold tracking-tight text-[var(--brand-primary)]">
-        ჯანმრთელობა & კეთილდღეობა
+      <h2 className="mb-5 font-display text-2xl font-semibold text-[var(--forest-deep)] sm:text-3xl">
+        ყოველდღიური ზრუნვა
       </h2>
 
-      <Tabs.Root defaultValue="vaccines">
-        <Tabs.List className="mb-6 flex flex-wrap gap-1.5 rounded-full border border-[#e5e7eb] bg-[#FAFAF8] p-1.5">
+      <Tabs.Root
+        value={tab}
+        onValueChange={(value) => {
+          if (isLogbookTab(value)) onTabChange(value);
+        }}
+      >
+        <Tabs.List className="mb-6 flex flex-wrap gap-1.5">
           <Tabs.Trigger value="vaccines" className={tabTrigger}>
-            <Syringe className="h-4 w-4" /> ვაქცინები & პრევენცია
+            <Syringe className="h-4 w-4" /> ვაქცინები
           </Tabs.Trigger>
           <Tabs.Trigger value="supplements" className={tabTrigger}>
             <Pill className="h-4 w-4" /> დანამატები
@@ -142,7 +162,7 @@ function VaccinesTab({ pet }: { pet: Pet }) {
   return (
     <div>
       <div className="mb-5 flex items-center justify-between">
-        <p className="text-sm text-slate-500">ვაქცინაციისა და პარაზიტების საწინააღმდეგო დამუშავების ისტორია</p>
+        <p className="text-sm text-slate-600">ვაქცინაციისა და პარაზიტების საწინააღმდეგო დამუშავების ისტორია</p>
         <button className={addButton} onClick={() => { setEditingId(null); setOpen((o) => !o); }}>
           <Plus className="h-4 w-4" /> დამატება
         </button>
@@ -218,88 +238,56 @@ function VaccinesTab({ pet }: { pet: Pet }) {
         </div>
       )}
 
-      {/* Vertical timeline */}
-      <ol className="relative ml-3 border-l border-[#e5e7eb]">
+      <ul>
         {pet.vaccines.length === 0 && (
-          <li className="ml-6 py-4 text-sm text-slate-400">
-            ჯერ არ არის ჩანაწერი.
-          </li>
+          <li className="py-4 text-base text-slate-600">ჯერ არ არის ჩანაწერი.</li>
         )}
         {pet.vaccines.map((v) => {
           const due = v.nextDue ? daysUntil(v.nextDue) : null;
           const overdue = due !== null && due < 0;
           const soon = due !== null && due >= 0 && due <= 30;
 
-          const badge = overdue
-            ? "bg-red-50 text-red-600 border-red-200"
-            : soon
-              ? "bg-amber-50 text-amber-600 border-amber-200"
-              : "bg-[var(--brand-primary)]/[0.05] text-[var(--brand-primary)] border-transparent";
-
           return (
-            <li key={v.id} className="mb-5 ml-6">
-              <span
-                className={`absolute -left-[9px] flex h-4 w-4 items-center justify-center rounded-full border-2 border-white ${
-                  overdue
-                    ? "bg-red-500"
-                    : soon
-                      ? "bg-amber-500"
-                      : "bg-[var(--brand-accent)]"
-                }`}
-              />
-              <div className="rounded-2xl border border-[#e5e7eb] bg-white p-4 transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-semibold text-[var(--brand-primary)]">{v.name}</h4>
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
-                        {CARE_TYPE_LABELS[v.careType]}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      ჩატარდა: {formatDate(v.administered)}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {v.nextDue && (
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${badge}`}
-                      >
-                        {overdue ? (
-                          <AlertTriangle className="h-3.5 w-3.5" />
-                        ) : (
-                          <CalendarClock className="h-3.5 w-3.5" />
-                        )}
-                        {overdue
-                          ? `ვადაგადაცილებული, ${formatDate(v.nextDue)}`
-                          : soon
-                            ? `მალე (${due} დღე), ${formatDate(v.nextDue)}`
-                            : `შემდეგი: ${formatDate(v.nextDue)}`}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => startEdit(v)}
-                      className="rounded-full border border-[#e5e7eb] px-3 py-1 text-xs font-medium text-[var(--brand-primary)]"
-                    >
-                      რედაქტირება
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void handleDelete(v.id)}
-                      className="rounded-full border border-red-200 px-3 py-1 text-xs font-medium text-red-600"
-                    >
-                      წაშლა
-                    </button>
-                  </div>
-                </div>
+            <li
+              key={v.id}
+              className="grid gap-x-8 gap-y-1 border-b border-[#e6eae3] py-5 last:border-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center"
+            >
+              <div>
+                <h4 className="text-lg font-semibold leading-snug text-[var(--forest-deep)]">{v.name}</h4>
+                <p className="text-base text-slate-600">
+                  {CARE_TYPE_LABELS[v.careType]}, {formatDate(v.administered)}
+                </p>
+              </div>
+              {v.nextDue ? (
+                <p className={`text-base ${overdue ? "font-semibold text-[#a5431f]" : "text-[var(--text-body)]"}`}>
+                  {overdue ? "ვადა გავიდა" : soon ? `დარჩა ${due} დღე` : "შემდეგი"}
+                  <span className="block font-normal text-slate-600">{formatDate(v.nextDue)}</span>
+                </p>
+              ) : (
+                <span className="hidden sm:block" />
+              )}
+              <div className="flex gap-5">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => startEdit(v)}
+                  className="min-h-11 cursor-pointer text-base font-semibold text-[var(--brand-primary)] underline decoration-1 underline-offset-4"
+                >
+                  შეცვლა
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void handleDelete(v.id)}
+                  className="min-h-11 cursor-pointer text-base font-semibold text-[#a5431f] underline decoration-1 underline-offset-4"
+                >
+                  წაშლა
+                </button>
               </div>
             </li>
           );
         })}
-      </ol>
+      </ul>
     </div>
   );
 }
@@ -344,7 +332,7 @@ function SupplementsTab({ pet }: { pet: Pet }) {
   return (
     <div>
       <div className="mb-5 flex items-center justify-between">
-        <p className="text-sm text-slate-500">ყოველდღიური დანამატების ჩეკლისტი</p>
+        <p className="text-sm text-slate-600">ყოველდღიური დანამატების ჩეკლისტი</p>
         <button className={addButton} onClick={() => setOpen((o) => !o)}>
           <Plus className="h-4 w-4" /> დამატება
         </button>
@@ -386,7 +374,7 @@ function SupplementsTab({ pet }: { pet: Pet }) {
 
       <div className="grid gap-3 sm:grid-cols-2">
         {pet.supplements.length === 0 && (
-          <p className="py-4 text-sm text-slate-400">ჯერ არ არის ჩანაწერი.</p>
+          <p className="py-4 text-sm text-slate-600">ჯერ არ არის ჩანაწერი.</p>
         )}
         {pet.supplements.map((s) => (
           <button
@@ -412,12 +400,12 @@ function SupplementsTab({ pet }: { pet: Pet }) {
               <span className="block font-semibold text-[var(--brand-primary)]">
                 {s.name}
               </span>
-              <span className="block text-xs text-slate-400">
+              <span className="block text-xs text-slate-600">
                 {s.dosage}, {s.frequency}
               </span>
             </span>
             <span
-              className={`text-xs font-medium ${s.givenToday ? "text-[var(--brand-accent)]" : "text-slate-400"}`}
+              className={`text-xs font-medium ${s.givenToday ? "text-[var(--brand-accent)]" : "text-slate-600"}`}
             >
               {s.givenToday ? "მიცემულია" : "დღეს?"}
             </span>
@@ -481,7 +469,7 @@ function FoodTab({ pet }: { pet: Pet }) {
   return (
     <div>
       <div className="mb-5 flex items-center justify-between gap-3">
-        <p className="min-w-0 text-sm text-slate-500">კვების ჩანაწერები</p>
+        <p className="min-w-0 text-sm text-slate-600">კვების ჩანაწერები</p>
         <button className={addButton} onClick={openForm}>
           <Plus className="h-4 w-4" /> დამატება
         </button>
@@ -604,7 +592,7 @@ function FoodTab({ pet }: { pet: Pet }) {
 
       <div className="flex flex-col gap-3">
         {pet.food.length === 0 && (
-          <p className="py-4 text-sm text-slate-400">ჯერ არ არის ჩანაწერი.</p>
+          <p className="py-4 text-sm text-slate-600">ჯერ არ არის ჩანაწერი.</p>
         )}
         {pet.food.map((f) => (
           <article
@@ -620,7 +608,7 @@ function FoodTab({ pet }: { pet: Pet }) {
                   <h4 className="font-semibold text-[var(--brand-primary)]">
                     {mealLabel(f)}
                   </h4>
-                  <p className="text-xs text-slate-400">{formatDate(f.date)}</p>
+                  <p className="text-xs text-slate-600">{formatDate(f.date)}</p>
                 </div>
               </div>
               <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
@@ -628,7 +616,7 @@ function FoodTab({ pet }: { pet: Pet }) {
                   className={`min-w-0 max-w-full truncate rounded-full px-3 py-1 text-xs font-medium ${
                     f.isAylopet
                       ? "bg-[var(--brand-accent)]/10 text-[var(--brand-accent)]"
-                      : "bg-slate-100 text-slate-500"
+                      : "bg-slate-100 text-slate-600"
                   }`}
                 >
                   {f.brand}
@@ -683,9 +671,9 @@ function MoodTab({ pet }: { pet: Pet }) {
   return (
     <div className="flex flex-col gap-6">
       {/* Daily check-in card */}
-      <div className="rounded-2xl border border-[#e5e7eb] bg-gradient-to-br from-[#FAFAF8] to-white p-5 sm:p-6">
+      <div className="rounded-2xl border border-[#e5e7eb] bg-[#FAFAF8] p-5 sm:p-6">
         <h3 className="text-base font-bold text-[var(--brand-primary)]">დღევანდელი ჩექ-ინი</h3>
-        <p className="mt-1 text-sm text-slate-500">როგორ გრძნობს თავს {pet.name}?</p>
+        <p className="mt-1 text-sm text-slate-600">როგორ გრძნობს თავს {pet.name}?</p>
 
         {/* Mood scale */}
         <div className="mt-5">
@@ -700,14 +688,14 @@ function MoodTab({ pet }: { pet: Pet }) {
                 aria-pressed={mood === m.value}
                 className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl border px-1 py-2.5 transition-all duration-200 sm:p-3 ${
                   mood === m.value
-                    ? "border-[var(--brand-primary)] bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
+                    ? "border-[var(--brand-primary)] bg-white"
                     : "border-transparent bg-white/50 hover:border-[#e5e7eb]"
                 }`}
               >
-                <span className="text-xl leading-none sm:text-2xl">{m.emoji}</span>
+                <MoodIcon value={m.value} className="h-7 w-7" />
                 {/* Five Georgian labels can't share a phone-width row. */}
                 <span
-                  className={`hidden max-w-full truncate text-[11px] font-medium sm:block ${mood === m.value ? "text-[var(--brand-primary)]" : "text-slate-400"}`}
+                  className={`hidden max-w-full truncate text-xs font-medium sm:block ${mood === m.value ? "text-[var(--brand-primary)]" : "text-slate-600"}`}
                 >
                   {m.label}
                 </span>
@@ -777,16 +765,16 @@ function MoodTab({ pet }: { pet: Pet }) {
               key={entry.id}
               className="flex items-start gap-4 rounded-2xl border border-[#e5e7eb] bg-white p-4"
             >
-              <span className="text-3xl">{m?.emoji}</span>
+              {m ? <MoodIcon value={m.value} className="h-8 w-8" /> : null}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="font-semibold text-[var(--brand-primary)]">{m?.label}</h4>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-600">
                     {formatDate(entry.date)}
                   </span>
                 </div>
                 <div className="mt-2 flex items-center gap-2">
-                  <span className="text-xs text-slate-400">ენერგია</span>
+                  <span className="text-xs text-slate-600">ენერგია</span>
                   <span className="h-2 w-20 shrink-0 overflow-hidden rounded-full bg-[#e5e7eb] sm:w-28">
                     <span
                       className="block h-full rounded-full bg-[var(--brand-accent)]"
@@ -807,4 +795,9 @@ function MoodTab({ pet }: { pet: Pet }) {
       </div>
     </div>
   );
+}
+
+function MoodIcon({ value, className }: { value: keyof typeof MOOD_ICONS; className: string }) {
+  const Icon = MOOD_ICONS[value];
+  return <Icon className={`shrink-0 text-[var(--brand-primary)] ${className}`} strokeWidth={1.75} aria-hidden />;
 }

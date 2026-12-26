@@ -52,7 +52,6 @@ const SECTION_GROUPS = [
   {
     id: "group-profile",
     icon: IdCard,
-    eyebrow: "01",
     title: "პროფილი",
     description:
       "ვინ არის ის — ძირითადი მონაცემები, წონის დინამიკა და დნმ კვლევა.",
@@ -65,7 +64,6 @@ const SECTION_GROUPS = [
   {
     id: "group-safety",
     icon: ShieldCheck,
-    eyebrow: "02",
     title: "უსაფრთხოება",
     description:
       "მიკროჩიპი, SOS ბარათი და საკონტაქტო პირები — ყველაფერი ერთად, საგანგებო სიტუაციისთვის.",
@@ -78,7 +76,6 @@ const SECTION_GROUPS = [
   {
     id: "group-health",
     icon: Activity,
-    eyebrow: "03",
     title: "ჯანმრთელობის მონიტორინგი",
     description:
       "ვაქცინები, ალერგიები, ლაბორატორიული მაჩვენებლები, ვიზიტები და დოკუმენტები.",
@@ -95,7 +92,6 @@ const SECTION_GROUPS = [
   {
     id: "group-lifestyle",
     icon: UtensilsCrossed,
-    eyebrow: "04",
     title: "ცხოვრების წესი",
     description: "კვება და ყოველდღიური აქტივობა.",
     items: [
@@ -150,7 +146,7 @@ function SectionNav() {
                 />
               ) : null}
               <group.icon
-                className={`relative h-4 w-4 ${isActive ? "text-white" : "text-slate-500"}`}
+                className={`relative h-4 w-4 ${isActive ? "text-white" : "text-slate-600"}`}
               />
               <span className={`relative ${isActive ? "text-white" : "text-slate-600"}`}>
                 {group.title}
@@ -165,7 +161,7 @@ function SectionNav() {
           <li key={item.id}>
             <a
               href={`#${item.id}`}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#e5e7eb] bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-500 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#e5e7eb] bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-600 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
             >
               <item.icon className="h-3.5 w-3.5" />
               {item.label}
@@ -190,11 +186,11 @@ export function PetHistoryDashboard({ pet }: { pet: Pet }) {
           <PawPrint className="h-6 w-6" />
         </span>
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-[#1c1c1c] sm:text-3xl">
-            ძაღლის ისტორია
-          </h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            ქვემოთ მოცემული ოთხივე სექცია მისი შემადგენელი ნაწილია.
+          <h2 className="text-2xl font-bold tracking-tight text-[#1c1c1c] sm:text-3xl">
+            სრული ისტორია
+          </h2>
+          <p className="mt-0.5 text-sm text-slate-600">
+            ყველა ჩანაწერი ოთხ თემად. გახსენი ის, რაც გჭირდება.
           </p>
         </div>
       </div>
@@ -209,7 +205,6 @@ export function PetHistoryDashboard({ pet }: { pet: Pet }) {
           <GroupSection
             id={profileGroup.id}
             icon={profileGroup.icon}
-            eyebrow={profileGroup.eyebrow}
             title={profileGroup.title}
             description={profileGroup.description}
             defaultOpen
@@ -221,7 +216,6 @@ export function PetHistoryDashboard({ pet }: { pet: Pet }) {
           <GroupSection
             id={safetyGroup.id}
             icon={safetyGroup.icon}
-            eyebrow={safetyGroup.eyebrow}
             title={safetyGroup.title}
             description={safetyGroup.description}
           >
@@ -232,7 +226,6 @@ export function PetHistoryDashboard({ pet }: { pet: Pet }) {
           <GroupSection
             id={healthGroup.id}
             icon={healthGroup.icon}
-            eyebrow={healthGroup.eyebrow}
             title={healthGroup.title}
             description={healthGroup.description}
           >
@@ -256,7 +249,6 @@ export function PetHistoryDashboard({ pet }: { pet: Pet }) {
           <GroupSection
             id={lifestyleGroup.id}
             icon={lifestyleGroup.icon}
-            eyebrow={lifestyleGroup.eyebrow}
             title={lifestyleGroup.title}
             description={lifestyleGroup.description}
           >
@@ -268,7 +260,7 @@ export function PetHistoryDashboard({ pet }: { pet: Pet }) {
 
       <motion.footer
         {...sectionMotion}
-        className="mt-8 flex items-start gap-3 rounded-[2rem] border border-[var(--brand-primary)]/15 bg-[var(--brand-primary)]/[0.04] px-6 py-5"
+        className="mt-8 flex items-start gap-3 rounded-3xl border border-[var(--brand-primary)]/15 bg-[var(--brand-primary)]/[0.04] px-6 py-5"
       >
         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--brand-primary)]" />
         <p className="text-sm leading-relaxed text-slate-600">

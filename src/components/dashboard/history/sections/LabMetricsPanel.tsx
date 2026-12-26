@@ -147,7 +147,7 @@ export function LabMetricsPanel({ pet }: { pet: Pet }) {
                       {formatDate(entry.recordedAt)}
                       {entry.labName ? ` · ${entry.labName}` : ""}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-600">
                       {count} მაჩვენებელი
                       {entry.note ? `, ${entry.note}` : ""}
                     </p>
@@ -196,7 +196,7 @@ export function LabMetricsPanel({ pet }: { pet: Pet }) {
                               key={def.key}
                               className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-sm"
                             >
-                              <span className="text-slate-500">
+                              <span className="text-slate-600">
                                 {def.label}
                               </span>
                               <span
@@ -262,7 +262,7 @@ export function LabMetricsPanel({ pet }: { pet: Pet }) {
                 </div>
               </div>
 
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600">
                 შეავსე მხოლოდ ის მაჩვენებლები, რაც ანალიზში გაქვს — დანარჩენი
                 ცარიელი დატოვე. მითითებული დიაპაზონი ზოგადია — ენდე შენი
                 ლაბორატორიის ბლანკზე დაბეჭდილ ნორმებს.
@@ -270,7 +270,7 @@ export function LabMetricsPanel({ pet }: { pet: Pet }) {
 
               {CATEGORIES.map((category) => (
                 <div key={category}>
-                  <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <h4 className="mb-2 text-sm font-semibold text-slate-600">
                     {LAB_METRIC_CATEGORY_LABELS[category]}
                   </h4>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

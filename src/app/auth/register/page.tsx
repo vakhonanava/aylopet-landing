@@ -1,5 +1,6 @@
 "use client";
 
+import { safeInternalPath } from "@/lib/security/safe-path";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -11,7 +12,7 @@ function RegisterPageContent() {
   const { locale } = useLocale();
   const a = getAuthCopy(locale);
   const params = useSearchParams();
-  const nextPath = params.get("next") || "/dashboard";
+  const nextPath = safeInternalPath(params.get("next"));
 
   return (
     <AuthFormShell

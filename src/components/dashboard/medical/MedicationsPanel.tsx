@@ -75,7 +75,7 @@ export function MedicationsPanel({ pet }: { pet: Pet }) {
   return (
     <div>
       <div className="mb-5 flex items-center justify-between">
-        <p className="text-sm text-slate-500">მიმდინარე მედიკამენტები და დანამატები</p>
+        <p className="text-sm text-slate-600">მიმდინარე მედიკამენტები და დანამატები</p>
         <button
           type="button"
           className={addButton}
@@ -132,7 +132,7 @@ export function MedicationsPanel({ pet }: { pet: Pet }) {
 
       <div className="grid gap-3 sm:grid-cols-2">
         {pet.medications.length === 0 && (
-          <p className="py-4 text-sm text-slate-400">ჯერ არ არის ჩანაწერი.</p>
+          <p className="py-4 text-sm text-slate-600">ჯერ არ არის ჩანაწერი.</p>
         )}
         {pet.medications.map((m) => (
           <article
@@ -146,7 +146,7 @@ export function MedicationsPanel({ pet }: { pet: Pet }) {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h4 className="font-semibold text-[var(--brand-primary)]">{m.name}</h4>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-slate-600">
                   {m.dosage}, {m.frequency}
                 </p>
               </div>
@@ -156,7 +156,7 @@ export function MedicationsPanel({ pet }: { pet: Pet }) {
                 className={`rounded-full px-3 py-1 text-xs font-medium ${
                   m.isActive
                     ? "bg-[var(--brand-accent)] text-white"
-                    : "border border-[#e5e7eb] text-slate-500"
+                    : "border border-[#e5e7eb] text-slate-600"
                 }`}
               >
                 {m.isActive ? "აქტიური" : "შეჩერებული"}

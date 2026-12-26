@@ -171,6 +171,7 @@ export interface FooterCopy {
   privacy: string;
   terms: string;
   cookies: string;
+  cookieSettings: string;
   accessibility: string;
   contact: string;
 }

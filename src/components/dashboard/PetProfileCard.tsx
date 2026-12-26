@@ -52,8 +52,8 @@ function CompareRow({
   const changed = before !== after;
   return (
     <div className="grid gap-1 rounded-xl bg-[#FAFAF8] px-3 py-2 sm:grid-cols-[120px_1fr_1fr] sm:items-center sm:gap-3">
-      <span className="text-xs font-medium text-slate-500">{label}</span>
-      <span className={`text-sm ${changed ? "text-slate-400 line-through" : "text-[var(--brand-primary)]"}`}>
+      <span className="text-xs font-medium text-slate-600">{label}</span>
+      <span className={`text-sm ${changed ? "text-slate-600 line-through" : "text-[var(--brand-primary)]"}`}>
         {before || "·"}
       </span>
       <span className={`text-sm font-medium ${changed ? "text-[var(--brand-primary)]" : "text-slate-600"}`}>
@@ -98,7 +98,7 @@ function ProfileHistoryPanel({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-[var(--brand-primary)]">{snapshot.name}</p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     შენახულია, {formatDate(snapshot.savedAt.slice(0, 10))}
                   </p>
                 </div>
@@ -136,7 +136,7 @@ function ProfileHistoryPanel({
               </div>
               {expanded && (
                 <div className="mt-4 space-y-2">
-                  <div className="hidden text-[11px] font-semibold uppercase tracking-wide text-slate-400 sm:grid sm:grid-cols-[120px_1fr_1fr] sm:gap-3">
+                  <div className="hidden text-sm font-semibold text-slate-600 sm:grid sm:grid-cols-[120px_1fr_1fr] sm:gap-3">
                     <span>ველი</span>
                     <span>წინა</span>
                     <span>ამჟამინდელი</span>
@@ -208,7 +208,7 @@ export function PetProfileCard({ pet }: { pet: Pet }) {
 
   return (
     <>
-    <section className="overflow-hidden rounded-[2rem] border border-[#e5e7eb] bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+    <section className="overflow-hidden rounded-3xl bg-white">
       <div className="relative h-28 bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-hover)]">
         <div className="pointer-events-none absolute inset-0 opacity-40">
           <div className="absolute -right-10 top-0 h-40 w-40 rounded-full bg-[var(--brand-accent)]/40 blur-2xl" />
@@ -236,7 +236,7 @@ export function PetProfileCard({ pet }: { pet: Pet }) {
               </button>
             ) : (
               <div className="size-24 overflow-hidden rounded-full border-4 border-white bg-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-                <span className="flex h-full w-full items-center justify-center text-slate-400">
+                <span className="flex h-full w-full items-center justify-center text-slate-600">
                   <Dog className="h-10 w-10" />
                 </span>
               </div>

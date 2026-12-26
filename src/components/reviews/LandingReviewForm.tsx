@@ -150,22 +150,18 @@ export function LandingReviewSection() {
   };
 
   return (
-    <div className="mt-12 space-y-10">
+    <div className="mt-8 space-y-8">
       {reviews.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {reviews.map((item) => (
             <ReviewCard key={item.id} item={item} />
           ))}
         </div>
-      ) : (
-        <p className="rounded-[var(--radius-organic-xl)] border border-dashed border-[var(--border-light)] bg-white/60 px-6 py-10 text-center text-sm text-[var(--text-secondary)]">
-          {copy.noReviews}
-        </p>
-      )}
+      ) : null}
 
       <div
         ref={panelRef}
-        className="rounded-[var(--radius-organic-xl)] border border-[var(--brand-primary)]/15 bg-white p-6 shadow-soft sm:p-8"
+        className="max-w-4xl rounded-3xl bg-white p-6 sm:p-8"
       >
         <h3 className="font-display text-xl font-semibold text-[var(--forest-deep)] sm:text-2xl">
           {copy.formTitle}
@@ -175,8 +171,8 @@ export function LandingReviewSection() {
         </p>
 
         {!canWrite ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-[var(--border-light)] bg-[var(--background-secondary)] p-5">
-            <p className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-body)]">
+          <div className="mt-5">
+            <p className="flex items-start gap-2.5 text-base leading-relaxed text-[var(--text-body)]">
               <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]" aria-hidden />
               {copy.authRequired}
             </p>

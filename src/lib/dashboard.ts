@@ -261,14 +261,14 @@ export function createSeedPet(): Pet {
     moods: [
       {
         id: "m1",
-        date: daysFromNow(0),
+        date: daysFromNow(-1),
         mood: 4,
         energy: 75,
         notes: "აქტიური და ხალისიანი დღე.",
       },
       {
         id: "m2",
-        date: daysFromNow(-1),
+        date: daysFromNow(-2),
         mood: 2,
         energy: 30,
         notes: "დღეს უჩვეულოდ ლეთარგიული იყო.",
@@ -291,13 +291,16 @@ export function daysUntil(iso: string): number {
   return Math.round((target.getTime() - now.getTime()) / 86_400_000);
 }
 
+// Some browsers ship without Georgian dates and fall back to English.
+const MONTHS_KA = [
+  "იანვარი", "თებერვალი", "მარტი", "აპრილი", "მაისი", "ივნისი",
+  "ივლისი", "აგვისტო", "სექტემბერი", "ოქტომბერი", "ნოემბერი", "დეკემბერი",
+];
+
 export function formatDate(iso: string): string {
-  if (!iso) return "·";
-  return new Date(iso).toLocaleDateString("ka-GE", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  const date = new Date(iso);
+  if (!iso || Number.isNaN(date.getTime())) return "·";
+  return `${date.getDate()} ${MONTHS_KA[date.getMonth()]}, ${date.getFullYear()}`;
 }
 
 export function uid(prefix = "id"): string {

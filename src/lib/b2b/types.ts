@@ -12,17 +12,18 @@ export const b2bPartnershipTypes = [
 
 export const b2bInquirySchema = z
   .object({
-    companyName: z.string().min(2, "Enter company name"),
-    contactName: z.string().min(2, "Enter contact name"),
-    email: z.string().email("Invalid email address"),
+    companyName: z.string().min(2, "Enter company name").max(160),
+    contactName: z.string().min(2, "Enter contact name").max(120),
+    email: z.string().email("Invalid email address").max(254),
     phone: z
       .string()
       .min(9, "Enter a valid phone number")
+      .max(30)
       .regex(/^[\d\s+()-]+$/, "Invalid phone format"),
     partnershipType: z.enum(b2bPartnershipTypes),
     /** Free-text partnership kind · required when partnershipType is "other". */
     customType: z.string().max(120).optional(),
-    message: z.string().min(20, "Tell us more about your partnership goals"),
+    message: z.string().min(20, "Tell us more about your partnership goals").max(4000),
     website: z.string().max(0).optional(),
   })
   .superRefine((value, ctx) => {
