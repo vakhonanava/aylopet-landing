@@ -41,7 +41,7 @@ const chipClass = (active: boolean) =>
   `cursor-pointer rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
     active
       ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-      : "border-[#e5e7eb] bg-white text-slate-500 hover:border-[var(--brand-primary)]/30"
+      : "border-[#e5e7eb] bg-white text-slate-600 hover:border-[var(--brand-primary)]/30"
   }`;
 
 export function HydrationPanel({ pet }: { pet: Pet }) {
@@ -178,7 +178,7 @@ export function HydrationPanel({ pet }: { pet: Pet }) {
                     <p className="text-sm font-semibold text-[var(--brand-primary)]">
                       {formatDate(entry.recordedAt)}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-600">
                       {entryFlags.length > 0
                         ? entryFlags.map((f) => f.label).join(", ")
                         : "თავისებურებების გარეშე"}
@@ -220,7 +220,7 @@ export function HydrationPanel({ pet }: { pet: Pet }) {
                       <div className="mt-3 grid gap-2 border-t border-[#eceae5] pt-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:rounded-xl [&>*]:bg-white [&>*]:px-3 [&>*]:py-2 [&>*]:text-sm">
                         {entry.waterChange ? (
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-slate-500">წყალი</span>
+                            <span className="text-slate-600">წყალი</span>
                             <span className="font-semibold text-[var(--brand-primary)]">
                               {WATER_CHANGE_LABELS[entry.waterChange]}
                             </span>
@@ -228,7 +228,7 @@ export function HydrationPanel({ pet }: { pet: Pet }) {
                         ) : null}
                         {entry.waterMl !== undefined ? (
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-slate-500">წყალი (მლ)</span>
+                            <span className="text-slate-600">წყალი (მლ)</span>
                             <span className="font-semibold text-[var(--brand-primary)]">
                               {entry.waterMl} მლ
                             </span>
@@ -236,7 +236,7 @@ export function HydrationPanel({ pet }: { pet: Pet }) {
                         ) : null}
                         {entry.urinationCount !== undefined ? (
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-slate-500">შარდვა, დღეში</span>
+                            <span className="text-slate-600">შარდვა, დღეში</span>
                             <span className="font-semibold text-[var(--brand-primary)]">
                               {entry.urinationCount}
                             </span>
@@ -244,7 +244,7 @@ export function HydrationPanel({ pet }: { pet: Pet }) {
                         ) : null}
                         {entry.urinationChange ? (
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-slate-500">შარდვა</span>
+                            <span className="text-slate-600">შარდვა</span>
                             <span className="font-semibold text-[var(--brand-primary)]">
                               {URINATION_CHANGE_LABELS[entry.urinationChange]}
                             </span>
@@ -252,7 +252,7 @@ export function HydrationPanel({ pet }: { pet: Pet }) {
                         ) : null}
                         {entry.stoolCount !== undefined ? (
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-slate-500">განავალი, დღეში</span>
+                            <span className="text-slate-600">განავალი, დღეში</span>
                             <span className="font-semibold text-[var(--brand-primary)]">
                               {entry.stoolCount}
                             </span>
@@ -260,7 +260,7 @@ export function HydrationPanel({ pet }: { pet: Pet }) {
                         ) : null}
                         {entry.stoolConsistency ? (
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-slate-500">კონსისტენცია</span>
+                            <span className="text-slate-600">კონსისტენცია</span>
                             <span className="font-semibold text-[var(--brand-primary)]">
                               {STOOL_CONSISTENCY_LABELS[entry.stoolConsistency]}
                             </span>
@@ -268,7 +268,7 @@ export function HydrationPanel({ pet }: { pet: Pet }) {
                         ) : null}
                       </div>
                       {entry.note ? (
-                        <p className="mt-2 text-xs text-slate-400">
+                        <p className="mt-2 text-xs text-slate-600">
                           {entry.note}
                         </p>
                       ) : null}
@@ -306,7 +306,7 @@ export function HydrationPanel({ pet }: { pet: Pet }) {
               </div>
 
               <div>
-                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <h4 className="mb-2 text-sm font-semibold text-slate-600">
                   წყლის მოხმარება
                 </h4>
                 <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
@@ -348,7 +348,7 @@ export function HydrationPanel({ pet }: { pet: Pet }) {
               </div>
 
               <div>
-                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <h4 className="mb-2 text-sm font-semibold text-slate-600">
                   შარდვა
                 </h4>
                 <div>
@@ -404,7 +404,7 @@ export function HydrationPanel({ pet }: { pet: Pet }) {
               </div>
 
               <div>
-                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <h4 className="mb-2 text-sm font-semibold text-slate-600">
                   განავალი
                 </h4>
                 <div>

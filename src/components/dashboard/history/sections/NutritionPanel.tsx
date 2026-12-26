@@ -104,7 +104,7 @@ export function NutritionPanel({ pet }: { pet: Pet }) {
         <button
           type="button"
           onClick={() => setEditing((value) => !value)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e7eb] px-3.5 py-2 text-xs font-medium text-slate-500 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e7eb] px-3.5 py-2 text-xs font-medium text-slate-600 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
         >
           {editing ? (
             <>
@@ -175,7 +175,7 @@ export function NutritionPanel({ pet }: { pet: Pet }) {
             sub={diet ? `დღეში ${diet.mealsPerDay}-ჯერ` : "დღეში 2-ჯერ"}
           />
         </div>
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-slate-600">
           გაანგარიშება ეყრდნობა RER = 70 × წონა(კგ)^0.75 ფორმულას, {latestWeight}{" "}
           კგ წონისა და აქტივობის გათვალისწინებით. საბოლოო რაციონი შეათანხმე
           ვეტერინართან.
@@ -208,7 +208,7 @@ export function NutritionPanel({ pet }: { pet: Pet }) {
                       <p className="text-sm font-medium text-[var(--brand-primary)]">
                         {day.grams} გ, {day.meals} კვება
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-slate-600">
                         {formatDate(day.date)}
                       </p>
                     </div>
@@ -237,7 +237,7 @@ export function NutritionPanel({ pet }: { pet: Pet }) {
                 .map((entry) => (
                   <li
                     key={entry.id}
-                    className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#eceae5] px-4 py-2.5 text-xs text-slate-500"
+                    className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#eceae5] px-4 py-2.5 text-xs text-slate-600"
                   >
                     <span className="font-medium text-[var(--brand-primary)]">
                       {formatDate(entry.date)}
@@ -286,7 +286,7 @@ export function NutritionPanel({ pet }: { pet: Pet }) {
                       className={`cursor-pointer rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
                         type === option
                           ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-                          : "border-[#e5e7eb] bg-white text-slate-500 hover:border-[var(--brand-primary)]/30"
+                          : "border-[#e5e7eb] bg-white text-slate-600 hover:border-[var(--brand-primary)]/30"
                       }`}
                     >
                       {DIET_LABELS[option]}

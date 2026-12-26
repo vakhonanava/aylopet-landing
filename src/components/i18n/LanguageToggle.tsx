@@ -15,7 +15,7 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
     <div
       role="group"
       aria-label="Language"
-      className={`inline-flex rounded-full border border-[var(--border-light)] bg-white/80 p-0.5 text-xs font-semibold ${className}`}
+      className={`language-toggle inline-flex rounded-full border border-[var(--border-light)] bg-white/80 p-0.5 text-xs font-semibold ${className}`}
     >
       {options.map((opt) => (
         <button

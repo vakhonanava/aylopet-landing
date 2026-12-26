@@ -30,15 +30,15 @@ export default function OnboardingPage() {
             : "რამდენიმე ნაბიჯი გვაშორებს შენი მეგობრის პერსონალური პროფილის შექმნამდე."}
         </p>
         {isAuthenticated && (
-          <p className="mx-auto mt-2 flex items-center justify-center gap-1.5 text-sm text-slate-500">
+          <p className="mx-auto mt-2 flex items-center justify-center gap-1.5 text-sm text-slate-600">
             <PawPrint className="h-4 w-4 text-[var(--brand-primary)]" />
             უკვე შესული ხარ. ანგარიშის შექმნა არ სჭირდება.
           </p>
         )}
       </header>
       {locked ? (
-        <div className="mx-auto max-w-md rounded-[2rem] border border-dashed border-[#cbd5cf] bg-white p-8 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+        <div className="mx-auto max-w-md rounded-3xl border border-dashed border-[#cbd5cf] bg-white p-8 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-600">
             <Lock className="h-6 w-6" />
           </span>
           <p className="mt-4 text-slate-600">

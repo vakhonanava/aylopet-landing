@@ -191,7 +191,10 @@ export async function uploadPetDocument(
     category: PetFileCategory;
   },
 ): Promise<{ metadata: UploadedFileMetadata | null; error: string | null }> {
-  const safeName = input.file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+  // Two dots in a row ("test..pdf") would be refused by the path rule on pet_files.
+  const safeName = input.file.name
+    .replace(/[^a-zA-Z0-9._-]+/g, "-")
+    .replace(/\.{2,}/g, ".");
   const filePath = `${input.userId}/${input.petId}/${Date.now()}-${safeName}`;
 
   const { error: uploadError } = await supabase.storage

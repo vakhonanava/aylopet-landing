@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Lora, Nunito_Sans } from "next/font/google";
+import { Lora, Noto_Sans_Georgian, Noto_Serif_Georgian, Nunito_Sans } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@/components/analytics/Analytics";
+import { CookieConsent } from "@/components/analytics/CookieConsent";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { ReferralCapture } from "@/components/referral/ReferralCapture";
@@ -29,6 +30,20 @@ const nunitoSans = Nunito_Sans({
 const lora = Lora({
   subsets: ["latin", "latin-ext"],
   variable: "--font-lora",
+  display: "swap",
+});
+
+// Nunito Sans and Lora have no Georgian letters, so Georgian text used to fall
+// back to whatever each device had installed.
+const georgianSans = Noto_Sans_Georgian({
+  subsets: ["georgian"],
+  variable: "--font-georgian-sans",
+  display: "swap",
+});
+
+const georgianSerif = Noto_Serif_Georgian({
+  subsets: ["georgian"],
+  variable: "--font-georgian-serif",
   display: "swap",
 });
 
@@ -80,7 +95,7 @@ export default function RootLayout({
     <html
       lang="ka"
       suppressHydrationWarning
-      className={`${nunitoSans.variable} ${lora.variable} h-full scroll-smooth antialiased`}
+      className={`${nunitoSans.variable} ${lora.variable} ${georgianSans.variable} ${georgianSerif.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
         <script
@@ -97,6 +112,7 @@ export default function RootLayout({
           <LocaleProvider>
             <GlobalHeader />
             {children}
+            <CookieConsent />
           </LocaleProvider>
         </AuthProvider>
         <Analytics />

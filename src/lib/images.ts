@@ -11,9 +11,9 @@ export const IMAGES = {
    * Transparent-background cutout · render it with object-contain over a
    * background, never object-cover, or the crop clips his head and legs.
    */
-  storyCaneCorso: "/images/Dante.png",
-  /** Pepi · French Bulldog, shown in "Our story". */
-  storyFrenchBulldog: "/images/Pepi.jpg",
+  storyCaneCorso: "/images/Dante-cutout.webp",
+  /** Pepi · French Bulldog, shown in "Our story". Cut out of her puppy photo, `Pepi.jpg`. */
+  storyFrenchBulldog: "/images/Pepi-cutout.webp",
   aiDog:
     "https://images.unsplash.com/photo-1561037404-61cd46aa615b?w=1200&q=90&auto=format&fit=crop",
   healthDog3D:

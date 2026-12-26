@@ -86,14 +86,14 @@ function ClickableField({
           : "bg-[#FAFAF8] hover:bg-[var(--brand-primary)]/[0.05]"
       }`}
     >
-      <dt className="flex items-center justify-between gap-2 text-xs font-medium uppercase tracking-wide text-slate-400">
+      <dt className="flex items-center justify-between gap-2 text-sm font-medium text-slate-600">
         {label}
         <Pencil className="h-3 w-3 shrink-0 text-slate-300 opacity-0 transition-opacity group-hover:opacity-100" />
       </dt>
       <dd className="mt-1 text-sm font-semibold text-[var(--brand-primary)]">
         {value}
       </dd>
-      {hint ? <p className="mt-0.5 text-xs text-slate-400">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-xs text-slate-600">{hint}</p> : null}
     </button>
   );
 }
@@ -121,7 +121,7 @@ function SubsectionHeader({
             {title}
           </h3>
           {description ? (
-            <p className="mt-0.5 text-sm text-slate-500">{description}</p>
+            <p className="mt-0.5 text-sm text-slate-600">{description}</p>
           ) : null}
         </div>
       </div>
@@ -287,7 +287,7 @@ export function IdentityPassport({ pet }: { pet: Pet }) {
             />
           </button>
         ) : (
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-slate-400 shadow-sm">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-slate-600 shadow-sm">
             <Dog className="h-6 w-6" />
           </span>
         )}
@@ -295,7 +295,7 @@ export function IdentityPassport({ pet }: { pet: Pet }) {
           <p className="truncate text-xl font-bold tracking-tight text-[var(--brand-primary)]">
             {pet.name}
           </p>
-          <p className="truncate text-sm text-slate-500">{pet.breed}</p>
+          <p className="truncate text-sm text-slate-600">{pet.breed}</p>
         </div>
       </div>
 
@@ -404,7 +404,7 @@ export function IdentityPassport({ pet }: { pet: Pet }) {
                           className={`flex-1 cursor-pointer rounded-2xl border px-4 py-2.5 text-sm font-medium transition-colors ${
                             sex === option
                               ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-                              : "border-[#e5e7eb] bg-white text-slate-500 hover:border-[var(--brand-primary)]/30"
+                              : "border-[#e5e7eb] bg-white text-slate-600 hover:border-[var(--brand-primary)]/30"
                           }`}
                         >
                           {SEX_LABELS[option]}
@@ -425,7 +425,7 @@ export function IdentityPassport({ pet }: { pet: Pet }) {
                             className={`flex-1 cursor-pointer rounded-2xl border px-4 py-2.5 text-xs font-medium transition-colors ${
                               status === option
                                 ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-                                : "border-[#e5e7eb] bg-white text-slate-500 hover:border-[var(--brand-primary)]/30"
+                                : "border-[#e5e7eb] bg-white text-slate-600 hover:border-[var(--brand-primary)]/30"
                             }`}
                           >
                             {option === "intact"
@@ -547,7 +547,7 @@ export function IdentityPassport({ pet }: { pet: Pet }) {
                         className={`h-10 w-10 cursor-pointer rounded-xl border text-sm font-semibold transition-colors ${
                           weightBcs === item.score
                             ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-                            : "border-[#e5e7eb] bg-white text-slate-500 hover:border-[var(--brand-primary)]/30"
+                            : "border-[#e5e7eb] bg-white text-slate-600 hover:border-[var(--brand-primary)]/30"
                         }`}
                       >
                         {item.score}
@@ -555,7 +555,7 @@ export function IdentityPassport({ pet }: { pet: Pet }) {
                     ))}
                   </div>
                   {weightBcs ? (
-                    <p className="mt-2 text-xs text-slate-400">
+                    <p className="mt-2 text-xs text-slate-600">
                       {BCS_SCALE.find((item) => item.score === weightBcs)?.label}
                     </p>
                   ) : null}
@@ -645,7 +645,7 @@ export function IdentityPassport({ pet }: { pet: Pet }) {
             {targetTone.label}
           </span>
           {weightTarget ? (
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-600">
               {weightTarget.minKg}–{weightTarget.maxKg} კგ
               {pet.history?.weightTarget ? "" : ", შეფასებულია BCS-ის მიხედვით"}
             </span>
@@ -676,12 +676,12 @@ export function IdentityPassport({ pet }: { pet: Pet }) {
                   <p className="text-sm font-medium text-[var(--brand-primary)]">
                     {entry.weightKg} კგ
                     {entry.bcs ? (
-                      <span className="ml-2 text-xs font-normal text-slate-400">
+                      <span className="ml-2 text-xs font-normal text-slate-600">
                         BCS {entry.bcs}/9
                       </span>
                     ) : null}
                   </p>
-                  <p className="truncate text-xs text-slate-400">
+                  <p className="truncate text-xs text-slate-600">
                     {formatDate(entry.recordedAt)}
                     {entry.note ? `, ${entry.note}` : ""}
                   </p>

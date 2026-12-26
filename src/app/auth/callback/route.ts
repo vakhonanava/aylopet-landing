@@ -1,11 +1,6 @@
 import { NextResponse } from "next/server";
+import { safeInternalPath } from "@/lib/security/safe-path";
 import { createClient } from "@/utils/supabase/server";
-
-/** Keeps the redirect on this origin so `next` cannot be used as an open redirect. */
-function safePath(next: string | null): string {
-  if (!next) return "/dashboard";
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
-}
 
 function loginRedirect(request: Request, next: string, reason: string) {
   const url = new URL("/auth/login", request.url);
@@ -20,7 +15,7 @@ function loginRedirect(request: Request, next: string, reason: string) {
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  const next = safePath(url.searchParams.get("next"));
+  const next = safeInternalPath(url.searchParams.get("next"));
 
   const providerError =
     url.searchParams.get("error_description") ??

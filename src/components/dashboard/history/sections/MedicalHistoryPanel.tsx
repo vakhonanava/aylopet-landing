@@ -74,12 +74,12 @@ function TimelineRow({ entry }: { entry: VaccineEntry }) {
             {entry.name}
           </p>
           <span
-            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${tone.className}`}
+            className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${tone.className}`}
           >
             {dueLabel(entry)}
           </span>
         </div>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-600">
           ჩატარდა {formatDate(entry.administered)}, შემდეგი{" "}
           {formatDate(entry.nextDue)}
         </p>
@@ -96,7 +96,7 @@ function CareGroup({
   emptyLabel: string;
 }) {
   if (entries.length === 0) {
-    return <p className="py-4 text-sm text-slate-400">{emptyLabel}</p>;
+    return <p className="py-4 text-sm text-slate-600">{emptyLabel}</p>;
   }
 
   const sorted = [...entries].sort(
@@ -199,7 +199,7 @@ export function MedicalHistoryPanel({ pet }: { pet: Pet }) {
           <div className="space-y-4">
             {allergies.length > 0 ? (
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                <p className="text-sm font-medium text-slate-600">
                   ალერგიები
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -215,7 +215,7 @@ export function MedicalHistoryPanel({ pet }: { pet: Pet }) {
 
             {chronic.length > 0 ? (
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                <p className="text-sm font-medium text-slate-600">
                   ქრონიკული მდგომარეობები
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">

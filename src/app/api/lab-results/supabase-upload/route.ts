@@ -2,7 +2,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { isPlatformPetId } from "@/lib/platform/dashboard-sync";
 import { uploadPetDocument } from "@/lib/platform/supabase";
 import { PET_DOCUMENTS_BUCKET } from "@/lib/platform/types";
-import { uploadLabReport } from "@/lib/lab-reports/repository";
+import { matchesDeclaredType } from "@/lib/security/file-signature";
 import { createClient } from "@/utils/supabase/server";
 
 export const runtime = "nodejs";
@@ -13,7 +13,6 @@ const ALLOWED_CONTENT_TYPES = [
   "image/jpeg",
   "image/png",
 ] as const;
-const LEGACY_PET_ID_PATTERN = /^[a-zA-Z0-9_-]{1,80}$/;
 
 function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
@@ -59,6 +58,13 @@ export async function POST(request: Request) {
 
   if (file.size > MAX_FILE_SIZE) {
     return Response.json({ error: "File exceeds 10MB limit." }, { status: 400 });
+  }
+
+  if (!(await matchesDeclaredType(file))) {
+    return Response.json(
+      { error: "The file content does not match its type." },
+      { status: 400 },
+    );
   }
 
   try {
@@ -114,12 +120,9 @@ export async function POST(request: Request) {
       });
     }
 
-    if (!LEGACY_PET_ID_PATTERN.test(petId)) {
-      return Response.json({ error: "Invalid pet identifier." }, { status: 400 });
-    }
-
-    const report = await uploadLabReport({ petId, file });
-    return Response.json({ ok: true, report });
+    // Reports without a real pet have no owner to check, and this route writes
+    // with the service role · refuse them instead of accepting anonymous files.
+    return Response.json({ error: "Invalid pet identifier." }, { status: 400 });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Upload could not be completed.";

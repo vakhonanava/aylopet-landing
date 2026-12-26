@@ -72,7 +72,7 @@ export function MobileTopBar() {
                   <p className="truncate text-sm font-semibold text-[var(--brand-primary)]">
                     {name}
                   </p>
-                  <p className="truncate text-xs text-slate-400">
+                  <p className="truncate text-xs text-slate-600">
                     {account?.email ?? email}
                   </p>
                 </div>
@@ -121,7 +121,7 @@ export function MobileTopBar() {
             href={`/dashboard/pets/${pet.id}`}
             className="flex shrink-0 items-center gap-2 rounded-full border border-[var(--border-light)] bg-white px-3 py-1.5 text-sm font-medium text-[var(--brand-primary)]"
           >
-            <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-slate-500">
+            <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-slate-600">
               {pet.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img

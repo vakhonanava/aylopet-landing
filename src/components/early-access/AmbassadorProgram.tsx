@@ -50,9 +50,9 @@ export function AmbassadorProgram({
 
   return (
     <section
-      className={`rounded-[var(--radius-organic-xl)] border border-[var(--border-light)] bg-white p-6 text-left shadow-soft ${className}`}
+      className={`rounded-[var(--radius-organic-xl)] bg-white p-6 text-left ${className}`}
     >
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--terracotta)]">
+      <p className="text-lg font-semibold text-[var(--forest-deep)]">
         {a.eyebrow}
       </p>
 

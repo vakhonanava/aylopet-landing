@@ -2,6 +2,7 @@
 
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { usePathname } from "next/navigation";
+import { useCookieConsent } from "@/lib/cookie-consent";
 
 /** aylopet.com GA4 property · public by design, it ships in every page's HTML. */
 const PRODUCTION_GA_ID = "G-99LP5KDVX4";
@@ -21,8 +22,9 @@ const EXCLUDED_PREFIXES = ["/admin", "/vet-report"];
 
 export function Analytics() {
   const pathname = usePathname();
+  const consent = useCookieConsent();
 
-  if (!GA_MEASUREMENT_ID) return null;
+  if (!GA_MEASUREMENT_ID || consent !== "all") return null;
   if (
     EXCLUDED_PREFIXES.some(
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),

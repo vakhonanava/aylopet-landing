@@ -4,7 +4,6 @@ import { upload } from "@vercel/blob/client";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
-  CheckCircle2,
   ExternalLink,
   FileImage,
   FileText,
@@ -257,37 +256,24 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
   };
 
   return (
-    <section className="overflow-hidden rounded-[2rem] border border-[#173e36]/12 bg-[#071b18] text-white shadow-[0_24px_70px_rgba(7,27,24,0.16)]">
+    <section className="overflow-hidden rounded-3xl bg-[#eef2ec] text-[var(--forest-deep)]">
       <div className="relative p-5 sm:p-7">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_95%_0%,rgba(103,190,166,0.18),transparent_36%),linear-gradient(135deg,rgba(255,255,255,0.03),transparent_45%)]"
-        />
-
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-300/80">
-              <ScanLine className="h-4 w-4" />
-              AylopetAI Clinical Intake
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">
+            <h2 className="font-display text-2xl font-semibold tracking-tight">
               ანალიზების გაზიარება
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/58">
+            <p className="mt-2 max-w-2xl text-base leading-relaxed text-[var(--text-body)]">
               ატვირთე სისხლის ანალიზი, ვეტერინარის ჩანაწერი ან დიაგნოსტიკური
               დოკუმენტი. AylopetAI მონაცემებს პრევენციული ინსაითებისთვის
               დაამუშავებს.
             </p>
           </div>
           <div className="flex flex-col items-start gap-2 sm:items-end">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-3 py-1.5 text-xs font-medium text-emerald-200">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Private upload
-            </span>
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-300 px-4 py-2 text-sm font-semibold text-[#071b18] transition hover:bg-emerald-200"
+              className="inline-flex w-fit items-center gap-2 rounded-full min-h-11 cursor-pointer whitespace-nowrap bg-[var(--brand-primary)] px-5 text-base font-semibold text-white transition-colors hover:bg-[var(--brand-primary-hover)]"
             >
               <UploadCloud className="h-4 w-4" />
               ანალიზის ატვირთვა
@@ -310,10 +296,10 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
             setIsDragging(false);
             void processFiles(event.dataTransfer.files);
           }}
-          className={`relative mt-6 flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed px-5 py-8 text-center outline-none transition-all duration-300 focus-within:ring-2 focus-within:ring-emerald-300/40 ${
+          className={`relative mt-6 flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed px-5 py-8 text-center outline-none transition-all duration-300 focus-within:ring-2 focus-within:ring-[var(--brand-primary)] ${
             isDragging
-              ? "scale-[1.01] border-emerald-300 bg-emerald-300/[0.1] shadow-[0_0_38px_rgba(110,231,183,0.13)]"
-              : "border-white/20 bg-white/[0.035] hover:border-emerald-300/45 hover:bg-white/[0.055]"
+              ? "border-[var(--brand-primary)] bg-[#dfe9dd]"
+              : "border-[#a9b5a8] bg-white hover:border-[var(--brand-primary)]"
           }`}
         >
           <input
@@ -329,14 +315,14 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
           />
           <motion.span
             animate={isDragging ? { y: -4, scale: 1.06 } : { y: 0, scale: 1 }}
-            className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200"
+            className="text-[var(--brand-primary)]"
           >
-            <UploadCloud className="h-6 w-6" />
+            <UploadCloud className="h-9 w-9" strokeWidth={1.5} />
           </motion.span>
-          <p className="mt-4 text-sm font-semibold text-white/90">
+          <p className="mt-3 text-lg font-semibold">
             ჩააგდე ფაილები აქ ან დააჭირე ასარჩევად
           </p>
-          <p id="lab-upload-help" className="mt-1.5 text-xs text-white/42">
+          <p id="lab-upload-help" className="mt-1 text-base text-[var(--text-secondary)]">
             PDF, JPEG ან PNG, მაქსიმუმ 10MB თითო ფაილზე
           </p>
         </label>
@@ -345,7 +331,7 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
           {error && (
             <p
               id="lab-upload-error"
-              className="mt-3 flex items-start gap-2 rounded-xl border border-red-300/15 bg-red-300/[0.08] px-3 py-2.5 text-xs leading-relaxed text-red-100"
+              className="mt-3 flex items-start gap-2 rounded-xl bg-[#fbeee8] px-4 py-3 text-base leading-relaxed text-[#8f3517]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               {error}
@@ -359,18 +345,10 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.98 }}
-                className="relative mt-3 overflow-hidden rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.055] p-4"
+                className="relative mt-3 overflow-hidden rounded-2xl bg-white p-4"
               >
-                {item.phase === "scanning" && (
-                  <motion.span
-                    aria-hidden
-                    className="absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-cyan-200/10 to-transparent"
-                    animate={{ left: ["-20%", "110%"] }}
-                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                  />
-                )}
                 <div className="relative flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-300/10 text-cyan-200">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--brand-primary)]">
                     {item.phase === "scanning" ? (
                       <ScanLine className="h-5 w-5" />
                     ) : (
@@ -379,16 +357,16 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="truncate text-sm font-medium">{item.name}</p>
-                      <span className="text-xs tabular-nums text-cyan-100/65">
+                      <p className="truncate text-base font-medium">{item.name}</p>
+                      <span className="text-base tabular-nums text-[var(--text-secondary)]">
                         {item.phase === "scanning"
                           ? "ანალიზდება"
                           : `${item.progress}%`}
                       </span>
                     </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/8">
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e6eae3]">
                       <motion.div
-                        className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-300"
+                        className="h-full rounded-full bg-[var(--brand-primary)]"
                         animate={{ width: `${item.progress}%` }}
                       />
                     </div>
@@ -401,7 +379,7 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
 
         {reports.length > 0 && (
           <div className="relative mt-5 space-y-2">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-white/40">
+            <p className="mb-1 text-lg font-semibold">
               ატვირთული ანალიზები, {reports.length}
             </p>
             <AnimatePresence initial={false}>
@@ -414,9 +392,9 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, x: 12 }}
-                    className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.045] p-3.5"
+                    className="flex items-center gap-3 border-b border-[#d9dfd6] py-3 last:border-0"
                   >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-emerald-200">
+                    <span className="shrink-0 text-[var(--brand-primary)]">
                       {isImage ? (
                         <FileImage className="h-5 w-5" />
                       ) : (
@@ -424,16 +402,11 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
                       )}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-white/90">
+                      <p className="truncate text-lg font-medium">
                         {report.name}
                       </p>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-white/40">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-base text-[var(--text-secondary)]">
                         <span>{formatBytes(report.size)}</span>
-                        <span aria-hidden>·</span>
-                        <span className="inline-flex items-center gap-1 text-emerald-300/80">
-                          <CheckCircle2 className="h-3 w-3" />
-                          წარმატებით აიტვირთა
-                        </span>
                       </div>
                     </div>
                     {report.url && (
@@ -441,7 +414,7 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
                         href={report.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white/50 transition-colors hover:bg-white/10 hover:text-emerald-200"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--brand-primary)] transition-colors hover:bg-white"
                         aria-label={`${report.name} ნახვა`}
                       >
                         <ExternalLink className="h-4 w-4" />
@@ -451,7 +424,7 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
                       type="button"
                       onClick={() => void deleteReport(report)}
                       disabled={deletingId === report.id}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white/35 transition-colors hover:bg-red-400/10 hover:text-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300/40 disabled:opacity-40"
+                      className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#a5431f] transition-colors hover:bg-white disabled:opacity-40"
                       aria-label={`${report.name} წაშლა`}
                     >
                       {deletingId === report.id ? (
@@ -468,8 +441,8 @@ export function LabResultsUpload({ pet }: LabResultsUploadProps) {
         )}
       </div>
 
-      <footer className="flex items-start gap-3 border-t border-white/8 bg-black/10 px-5 py-4 text-xs leading-relaxed text-white/48 sm:px-7">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300/70" />
+      <footer className="flex items-start gap-3 px-5 pb-6 text-base leading-relaxed text-[var(--text-secondary)] sm:px-7">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
         <p>
           თქვენი მონაცემები დაცულია. ანალიზები გამოიყენება ექსკლუზიურად
           AylopetAI-ის მიერ დაავადებების პრევენციისა და ინდივიდუალური ველნეს

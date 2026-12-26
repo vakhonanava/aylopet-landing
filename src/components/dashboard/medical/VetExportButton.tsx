@@ -93,7 +93,7 @@ export function VetExportButton({ pet }: { pet: Pet }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-slate-600">
         გადაეცი სრული ჯანმრთელობის რეპორტი ვეტერინარს ბეჭდვით, ბმულით ან QR კოდით.
       </p>
 
@@ -137,7 +137,7 @@ export function VetExportButton({ pet }: { pet: Pet }) {
               ნახავს რეპორტს და ატვირთულ ანალიზებს.
             </p>
             {share.expiresAt && (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600">
                 ბმული და QR კოდი მოქმედებს {formatDate(share.expiresAt)}-მდე.
               </p>
             )}
@@ -151,7 +151,7 @@ export function VetExportButton({ pet }: { pet: Pet }) {
             <button
               type="button"
               onClick={() => downloadQrSvg(qrRef.current, `aylopet-vet-report-${pet.name}.svg`)}
-              className="inline-flex cursor-pointer items-center gap-1.5 self-start text-xs font-medium text-slate-500 transition-colors hover:text-[var(--brand-primary)]"
+              className="inline-flex cursor-pointer items-center gap-1.5 self-start text-xs font-medium text-slate-600 transition-colors hover:text-[var(--brand-primary)]"
             >
               <Download className="h-3.5 w-3.5" /> QR-ის ჩამოტვირთვა
             </button>

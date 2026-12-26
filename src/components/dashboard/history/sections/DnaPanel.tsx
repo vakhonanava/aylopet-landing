@@ -33,12 +33,12 @@ function ScanProgress({ scanned, total }: { scanned: number; total: number }) {
     <div className="rounded-2xl border border-[#eceae5] bg-white px-5 py-5">
       <div className="flex items-baseline justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+          <p className="text-sm font-medium text-slate-600">
             დამუშავებული მარკერები
           </p>
           <p className="mt-1 text-2xl font-bold tracking-tight text-[var(--brand-primary)]">
             {scanned.toLocaleString("ka-GE")}
-            <span className="ml-1.5 text-sm font-medium text-slate-400">
+            <span className="ml-1.5 text-sm font-medium text-slate-600">
               / {total.toLocaleString("ka-GE")} SNP
             </span>
           </p>
@@ -67,13 +67,13 @@ function RiskRow({ marker }: { marker: GeneticRiskMarker }) {
         <p className="text-sm font-medium text-[var(--brand-primary)]">
           {marker.condition}
           {marker.gene ? (
-            <span className="ml-2 font-mono text-xs font-normal text-slate-400">
+            <span className="ml-2 font-mono text-xs font-normal text-slate-600">
               {marker.gene}
             </span>
           ) : null}
         </p>
         {marker.summary ? (
-          <p className="mt-0.5 text-xs text-slate-500">{marker.summary}</p>
+          <p className="mt-0.5 text-xs text-slate-600">{marker.summary}</p>
         ) : null}
       </div>
       <StatusPill tone={GENETIC_LEVEL[marker.level]} />
@@ -111,7 +111,7 @@ function RiskSection({ risks }: { risks: GeneticRiskMarker[] }) {
       </h3>
       {grouped.map(([category, markers]) => (
         <div key={category}>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400">
+          <p className="mb-2 text-sm font-medium text-slate-600">
             {GENETIC_CATEGORY_LABELS[category]}
           </p>
           <ul className="space-y-2">
@@ -167,14 +167,14 @@ function OwnerResults({ record }: { record: OwnerDnaRecord }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#FAFAF8] px-4 py-3">
-        <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
+        <span className="text-sm font-medium text-slate-600">
           წყარო
         </span>
         <span className="text-sm font-semibold text-[var(--brand-primary)]">
           {record.provider}
         </span>
         {record.testedAt ? (
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-slate-600">
             {formatDate(record.testedAt)}
           </span>
         ) : null}
@@ -192,7 +192,7 @@ function OwnerResults({ record }: { record: OwnerDnaRecord }) {
       <RiskSection risks={record.risks} />
 
       {record.notes ? (
-        <p className="mt-5 rounded-2xl bg-[#FAFAF8] px-4 py-3 text-sm text-slate-500">
+        <p className="mt-5 rounded-2xl bg-[#FAFAF8] px-4 py-3 text-sm text-slate-600">
           {record.notes}
         </p>
       ) : null}
@@ -225,7 +225,7 @@ export function DnaPanel({ pet, dna }: DnaPanelProps) {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e7eb] px-3.5 py-2 text-xs font-medium text-slate-500 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e7eb] px-3.5 py-2 text-xs font-medium text-slate-600 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
         >
           <Pencil className="h-3.5 w-3.5" /> რედაქტირება
         </button>

@@ -34,12 +34,12 @@ function InsightCard({ insight }: { insight: AiInsight }) {
         </p>
         <StatusPill tone={tone} />
       </div>
-      <p className="mt-1.5 text-sm text-slate-500">{insight.body}</p>
+      <p className="mt-1.5 text-sm text-slate-600">{insight.body}</p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {insight.sources.map((source) => (
           <Chip key={source}>{INSIGHT_SOURCE_LABELS[source]}</Chip>
         ))}
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-600">
           {formatDate(insight.generatedAt)}
         </span>
       </div>
@@ -62,14 +62,14 @@ function ThreadRow({ thread }: { thread: AiConsultationThread }) {
           <p className="truncate text-sm font-medium text-[var(--brand-primary)]">
             {thread.topic}
           </p>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600">
             {formatDate(thread.startedAt)}, {thread.messageCount} შეტყობინება
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <StatusPill tone={CONSULTATION_STATUS[thread.status]} />
           <ChevronDown
-            className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+            className={`h-4 w-4 text-slate-600 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           />
         </div>
       </button>
@@ -84,7 +84,7 @@ function ThreadRow({ thread }: { thread: AiConsultationThread }) {
             className="overflow-hidden"
           >
             <div className="border-t border-[#f0eeea] px-4 py-3">
-              <p className="text-sm text-slate-500">{thread.summary}</p>
+              <p className="text-sm text-slate-600">{thread.summary}</p>
               {thread.recommendations.length > 0 ? (
                 <ul className="mt-3 space-y-1.5">
                   {thread.recommendations.map((item) => (

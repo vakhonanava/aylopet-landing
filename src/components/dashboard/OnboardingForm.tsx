@@ -199,7 +199,7 @@ export function OnboardingForm() {
                 raw === "" ? Number.NaN : Number(sanitizeDecimal(raw)),
             })}
           />
-          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">
+          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-600">
             kg
           </span>
         </div>
@@ -230,7 +230,7 @@ export function OnboardingForm() {
 
   if (!authReady) {
     return (
-      <div className="flex h-48 items-center justify-center text-slate-400">
+      <div className="flex h-48 items-center justify-center text-slate-600">
         <LoaderCircle className="mr-2 h-5 w-5 animate-spin" />
         იტვირთება…
       </div>
@@ -253,13 +253,13 @@ export function OnboardingForm() {
                         ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
                         : done
                           ? "border-[var(--brand-accent)] bg-[var(--brand-accent)] text-white"
-                          : "border-[#e5e7eb] bg-white text-slate-400"
+                          : "border-[#e5e7eb] bg-white text-slate-600"
                     }`}
                   >
                     {done ? <Check className="h-4 w-4" /> : <s.icon className="h-4 w-4" />}
                   </span>
                   <span
-                    className={`text-sm font-medium ${active || done ? "text-[var(--brand-primary)]" : "text-slate-400"}`}
+                    className={`text-sm font-medium ${active || done ? "text-[var(--brand-primary)]" : "text-slate-600"}`}
                   >
                     {s.label}
                   </span>
@@ -275,7 +275,7 @@ export function OnboardingForm() {
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="rounded-[2rem] border border-[#e5e7eb] bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] sm:p-8"
+        className="rounded-3xl bg-white p-6 sm:p-8"
       >
         {!isAuthenticated && step === 1 && (
           <div className="flex flex-col gap-5">
@@ -283,7 +283,7 @@ export function OnboardingForm() {
               <h2 className="text-xl font-bold tracking-tight text-[var(--brand-primary)]">
                 შექმენი ანგარიში
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-600">
                 დაიწყე Aylopet-ის მოგზაურობა.
               </p>
             </div>
@@ -352,7 +352,7 @@ export function OnboardingForm() {
               <h2 className="text-xl font-bold tracking-tight text-[var(--brand-primary)]">
                 {isAuthenticated ? "ახალი ძაღლის პროფილი" : "დაამატე შენი ძაღლი"}
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-600">
                 ეს დაგვეხმარება პერსონალური რეკომენდაციების შექმნაში.
               </p>
             </div>

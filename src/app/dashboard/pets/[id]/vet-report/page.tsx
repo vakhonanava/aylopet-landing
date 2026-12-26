@@ -14,7 +14,7 @@ export default async function VetReportPage({
   if (!isPlatformPetId(id)) {
     return (
       <div className="mx-auto max-w-xl px-6 py-24 text-center">
-        <p className="text-slate-500">
+        <p className="text-slate-600">
           ვეტ-რეპორტი ხელმისაწვდომია მხოლოდ შენახული ძაღლებისთვის.
         </p>
       </div>

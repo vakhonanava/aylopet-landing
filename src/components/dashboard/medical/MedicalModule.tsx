@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { ClipboardList, FileHeart, Pill, Share2 } from "lucide-react";
 import type { Pet } from "@/lib/dashboard";
 import { SymptomTracker } from "@/components/dashboard/medical/SymptomTracker";
@@ -8,44 +7,56 @@ import { MedicalRecordForm } from "@/components/dashboard/medical/MedicalRecordF
 import { MedicationsPanel } from "@/components/dashboard/medical/MedicationsPanel";
 import { VetExportButton } from "@/components/dashboard/medical/VetExportButton";
 
-type Section = "symptoms" | "record" | "medications" | "export";
+const SECTIONS = ["symptoms", "record", "medications", "export"] as const;
 
-const NAV: { value: Section; label: string; icon: typeof ClipboardList }[] = [
+export type MedicalSection = (typeof SECTIONS)[number];
+
+export function isMedicalSection(value: string): value is MedicalSection {
+  return (SECTIONS as readonly string[]).includes(value);
+}
+
+const NAV: { value: MedicalSection; label: string; icon: typeof ClipboardList }[] = [
   { value: "symptoms", label: "სიმპტომები", icon: ClipboardList },
   { value: "record", label: "სამედიცინო ბარათი", icon: FileHeart },
   { value: "medications", label: "მედიკამენტები", icon: Pill },
   { value: "export", label: "ექსპორტი ვეტისთვის", icon: Share2 },
 ];
 
-export function MedicalModule({ pet }: { pet: Pet }) {
-  const [section, setSection] = useState<Section>("symptoms");
-
+export function MedicalModule({
+  pet,
+  section,
+  onSectionChange,
+}: {
+  pet: Pet;
+  section: MedicalSection;
+  onSectionChange: (section: MedicalSection) => void;
+}) {
   return (
-    <section className="rounded-[2rem] border border-[#e5e7eb] bg-white p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] sm:p-7">
-      <h2 className="mb-1 text-lg font-bold tracking-tight text-[var(--brand-primary)]">
+    <section id="medical" className="scroll-mt-28 rounded-3xl bg-white p-5 sm:p-7">
+      <h2 className="mb-1 font-display text-2xl font-semibold text-[var(--forest-deep)] sm:text-3xl">
         სამედიცინო მონაცემები
       </h2>
-      <p className="mb-5 text-sm text-slate-500">
-        ვაქცინები და პრევენციული მოვლა ხელმისაწვდომია{" "}
+      <p className="mb-5 text-sm text-slate-600">
+        ვაქცინები და პრევენციული მოვლა{" "}
         <a
           href="#logbook-vaccines"
           className="font-medium text-[var(--brand-primary)] underline underline-offset-2"
         >
-          ზემოთ „ვაქცინები & პრევენცია“ ჩანართში
+          „დღიური“ ჩანართშია
         </a>
         .
       </p>
 
-      <div className="mb-6 flex flex-wrap gap-1.5 rounded-full border border-[#e5e7eb] bg-[#FAFAF8] p-1.5">
+      <div className="mb-6 flex flex-wrap gap-1.5 rounded-3xl">
         {NAV.map((item) => {
           const active = section === item.value;
           return (
             <button
               key={item.value}
               type="button"
-              onClick={() => setSection(item.value)}
+              onClick={() => onSectionChange(item.value)}
               className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                active ? "bg-[var(--brand-primary)] text-white" : "text-slate-500"
+                active ? "bg-[#dfe9dd] text-[var(--forest-deep)]" : "text-slate-600 hover:text-[var(--forest-deep)]"
               }`}
             >
               <item.icon className="h-4 w-4" /> {item.label}

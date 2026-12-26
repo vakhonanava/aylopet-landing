@@ -7,7 +7,6 @@ import {
   ChevronDown,
   LayoutDashboard,
   Menu,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -19,6 +18,7 @@ import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { CharityBanner } from "@/components/layout/CharityBanner";
 import { NavDropdown } from "@/components/marketing/NavDropdown";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
+import { useOverFilm } from "@/hooks/useOverFilm";
 import { getMainNav } from "@/lib/i18n/nav";
 import {
   isNavActive,
@@ -101,6 +101,8 @@ export function GlobalHeader() {
   const { dict } = useLocale();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navHidden = useHideOnScroll();
+  const home = pathname === "/";
+  const overFilm = useOverFilm(home) && !mobileOpen;
   const mainNav = getMainNav(dict);
 
   if (
@@ -115,17 +117,26 @@ export function GlobalHeader() {
 
   return (
     <div
-      className={`sticky top-0 z-50 overflow-visible transition-transform duration-300 ease-out will-change-transform ${
+      // On the home page the film starts at the very top, under the header.
+      className={`${home ? "fixed inset-x-0" : "sticky"} top-0 z-50 overflow-visible transition-transform duration-300 ease-out will-change-transform ${
         navHidden ? "-translate-y-full" : "translate-y-0"
-      }`}
+      } ${overFilm ? "over-film" : ""}`}
     >
-      <CharityBanner />
+      <CharityBanner overFilm={overFilm} />
 
-      <div className="relative overflow-visible border-b border-white/70 bg-white/70 shadow-[0_12px_40px_rgba(13,46,39,0.08)] backdrop-blur-2xl backdrop-saturate-150 supports-[backdrop-filter]:bg-white/55">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
-        />
+      <div
+        className={`relative overflow-visible border-b transition-colors duration-300 ${
+          overFilm
+            ? "border-transparent"
+            : "border-white/70 bg-white/70 shadow-[0_12px_40px_rgba(13,46,39,0.08)] backdrop-blur-2xl backdrop-saturate-150 supports-[backdrop-filter]:bg-white/55"
+        }`}
+      >
+        {overFilm ? null : (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
+          />
+        )}
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 overflow-visible px-3 lg:gap-2.5 lg:px-4 xl:gap-3">
           <AylopetLogo
             compact
@@ -192,11 +203,10 @@ export function GlobalHeader() {
                 <button
                   type="button"
                   onClick={scrollToWaitlist}
-                  className={`hidden items-center gap-1 whitespace-nowrap bg-[var(--terracotta)] px-2.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 sm:inline-flex xl:px-4 xl:py-2 xl:text-sm ${ctaBase}`}
+                  className={`hidden items-center gap-1 whitespace-nowrap bg-[#a5431f] px-2.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 sm:inline-flex xl:px-4 xl:py-2 xl:text-sm ${ctaBase}`}
                 >
-                  {/* The offer-led copy is too long for the top bar · the hero,
-                      sticky CTA, and mobile menu carry the full wording. */}
-                  <Sparkles className="h-3 w-3 xl:h-3.5 xl:w-3.5" />
+                  {/* The offer-led copy is too long for the top bar · the
+                      mobile menu carries the full wording. */}
                   {t.joinWaitlist}
                 </button>
               </>

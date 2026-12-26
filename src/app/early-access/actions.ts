@@ -6,6 +6,7 @@ import {
   quickToFullLead,
   type EarlyAdopterQuickInput,
 } from "@/lib/leads/quick-signup";
+import { isRateLimited } from "@/lib/security/rate-limit";
 import { earlyAdopterSchema, type EarlyAdopterInput } from "@/lib/leads/types";
 
 export type SubmitLeadResult =
@@ -30,6 +31,9 @@ export async function submitEarlyAdopter(
   if (!parsed.success) {
     const first = parsed.error.issues[0]?.message ?? "შეამოწმე ველები";
     return { ok: false, error: first };
+  }
+  if (await isRateLimited("early-access", 5)) {
+    return { ok: false, error: "ძალიან ბევრი მცდელობა. სცადე ერთ წუთში." };
   }
 
   try {

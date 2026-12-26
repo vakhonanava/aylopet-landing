@@ -72,7 +72,7 @@ export type VetReportShareFailureReason = "not_found" | "expired" | "revoked";
 export async function buildVetReportData(
   supabase: SupabaseClient,
   petId: string,
-  options?: { symptomWindowDays?: number },
+  options?: { symptomWindowDays?: number; ownerId?: string },
 ): Promise<VetReportData | null> {
   const symptomWindowDays = options?.symptomWindowDays ?? 45;
 
@@ -107,20 +107,36 @@ export async function buildVetReportData(
       .order("logged_at", { ascending: false }),
     supabase
       .from("pet_vaccines")
-      .select("name, care_type, administered, next_due")
+      .select("owner_id, name, care_type, administered, next_due")
       .eq("pet_id", petId)
       .order("administered", { ascending: false }),
     supabase
       .from("pet_files")
-      .select("id, file_name, file_path, file_type, created_at")
+      .select("id, owner_id, file_name, file_path, file_type, created_at")
       .eq("pet_id", petId)
       .order("created_at", { ascending: false }),
   ]);
 
   if (petError || !petRow) return null;
 
-  const labRows = (filesData ?? []).filter((file) =>
-    LAB_MIME_TYPES.has(file.file_type as string),
+  // Share links are read with the service role, which skips row-level security.
+  // Everything below is therefore pinned to the pet's real owner: a share row
+  // pointed at someone else's pet, or a file row naming someone else's file,
+  // must not open it.
+  const ownerId = petRow.owner_id as string;
+  if (options?.ownerId && options.ownerId !== ownerId) return null;
+  const ownsRow = (row: { owner_id?: unknown }) => row.owner_id === ownerId;
+  const ownsPath = (path: unknown) =>
+    typeof path === "string" &&
+    path.startsWith(`${ownerId}/`) &&
+    !path.split("/").includes("..");
+
+  const symptomRows = (symptomLogsData ?? []).filter(ownsRow);
+  const labRows = (filesData ?? []).filter(
+    (file) =>
+      ownsRow(file) &&
+      ownsPath(file.file_path) &&
+      LAB_MIME_TYPES.has(file.file_type as string),
   );
 
   const [{ data: profileRow }, labUrls, attachmentUrls] = await Promise.all([
@@ -137,13 +153,13 @@ export async function buildVetReportData(
     createSignedUrlMap(
       supabase,
       PET_MEDICAL_DOCS_BUCKET,
-      (symptomLogsData ?? []).flatMap(
-        (log) => (log.attachments as string[] | null) ?? [],
-      ),
+      symptomRows
+        .flatMap((log) => (log.attachments as string[] | null) ?? [])
+        .filter(ownsPath),
     ),
   ]);
 
-  const medicalRecord: MedicalRecord | null = medicalRecordRow
+  const medicalRecord: MedicalRecord | null = medicalRecordRow && ownsRow(medicalRecordRow)
     ? {
         chronicConditions: (medicalRecordRow.chronic_conditions as string[] | null) ?? [],
         surgeriesAndTraumas: (medicalRecordRow.surgeries_and_traumas as string | null) ?? "",
@@ -153,7 +169,7 @@ export async function buildVetReportData(
       }
     : null;
 
-  const activeMedications: Medication[] = (medicationsData ?? []).map((m) => ({
+  const activeMedications: Medication[] = (medicationsData ?? []).filter(ownsRow).map((m) => ({
     id: m.id as string,
     petId,
     name: m.name as string,
@@ -163,7 +179,7 @@ export async function buildVetReportData(
   }));
 
   const recentSymptomLogs: SymptomLog[] = [];
-  for (const log of symptomLogsData ?? []) {
+  for (const log of symptomRows) {
     const paths = (log.attachments as string[] | null) ?? [];
     const attachments = [];
     for (const path of paths) {
@@ -196,7 +212,7 @@ export async function buildVetReportData(
   }
 
   const history = parsePetHistory(petRow.history);
-  const careHistory: CareHistoryEntry[] = (vaccinesData ?? []).map((row) => ({
+  const careHistory: CareHistoryEntry[] = (vaccinesData ?? []).filter(ownsRow).map((row) => ({
     careType: (row.care_type as CareType) ?? "vaccine",
     name: row.name as string,
     administered: row.administered as string,
@@ -250,7 +266,7 @@ export async function getVetReportByToken(
 
   const { data: share } = await admin
     .from("vet_report_shares")
-    .select("pet_id, revoked, expires_at")
+    .select("pet_id, owner_id, revoked, expires_at")
     .eq("token", token)
     .maybeSingle();
 
@@ -260,7 +276,9 @@ export async function getVetReportByToken(
     return { ok: false, reason: "expired" };
   }
 
-  const data = await buildVetReportData(admin, share.pet_id as string);
+  const data = await buildVetReportData(admin, share.pet_id as string, {
+    ownerId: share.owner_id as string,
+  });
   if (!data) return { ok: false, reason: "not_found" };
 
   return { ok: true, data };

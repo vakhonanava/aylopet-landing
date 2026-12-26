@@ -2,6 +2,7 @@ import {
   handleUpload,
   type HandleUploadBody,
 } from "@vercel/blob/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_CONTENT_TYPES = [
@@ -19,6 +20,12 @@ function isSameOrigin(request: Request): boolean {
 }
 
 export async function POST(request: Request) {
+  // Anonymous Blob uploads are a local-development fallback. Members upload
+  // through /supabase-upload, which checks who owns the pet.
+  if (isSupabaseConfigured() || process.env.NODE_ENV === "production") {
+    return Response.json({ error: "Not available." }, { status: 404 });
+  }
+
   let body: HandleUploadBody;
 
   try {

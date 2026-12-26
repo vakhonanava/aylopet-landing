@@ -61,7 +61,7 @@ function VetCard({ pet }: { pet: Pet }) {
         <button
           type="button"
           onClick={() => setEditing((value) => !value)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e7eb] px-3.5 py-2 text-xs font-medium text-slate-500 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e7eb] px-3.5 py-2 text-xs font-medium text-slate-600 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
         >
           {editing ? (
             <>
@@ -81,7 +81,7 @@ function VetCard({ pet }: { pet: Pet }) {
             {vet.clinicName || "·"}
           </p>
           {vet.vetName ? (
-            <p className="mt-0.5 text-sm text-slate-500">{vet.vetName}</p>
+            <p className="mt-0.5 text-sm text-slate-600">{vet.vetName}</p>
           ) : null}
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -103,10 +103,10 @@ function VetCard({ pet }: { pet: Pet }) {
             ) : null}
           </div>
 
-          <div className="mt-4 space-y-1.5 text-sm text-slate-500">
+          <div className="mt-4 space-y-1.5 text-sm text-slate-600">
             {vet.email ? (
               <p className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 text-slate-400" />
+                <Mail className="h-3.5 w-3.5 text-slate-600" />
                 <a
                   href={`mailto:${vet.email}`}
                   className="underline underline-offset-2"
@@ -117,7 +117,7 @@ function VetCard({ pet }: { pet: Pet }) {
             ) : null}
             {vet.address ? (
               <p className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600" />
                 {vet.address}
               </p>
             ) : null}
@@ -304,7 +304,7 @@ function CaretakerCard({ pet }: { pet: Pet }) {
         <button
           type="button"
           onClick={() => setEditing((value) => !value)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e7eb] px-3.5 py-2 text-xs font-medium text-slate-500 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e7eb] px-3.5 py-2 text-xs font-medium text-slate-600 transition-colors hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)]"
         >
           {editing ? (
             <>
@@ -328,7 +328,7 @@ function CaretakerCard({ pet }: { pet: Pet }) {
         <div className="space-y-3">
           {filled.map((field) => (
             <div key={field.key} className="rounded-2xl bg-[#FAFAF8] px-4 py-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+              <p className="text-sm font-medium text-slate-600">
                 {field.label}
               </p>
               <p className="mt-1 whitespace-pre-line text-sm text-slate-600">
@@ -337,7 +337,7 @@ function CaretakerCard({ pet }: { pet: Pet }) {
             </div>
           ))}
           {notes?.updatedAt ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               განახლდა {formatDate(notes.updatedAt)}
             </p>
           ) : null}

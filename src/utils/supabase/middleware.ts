@@ -4,6 +4,7 @@ import {
   getSupabasePublishableKey,
   getSupabaseUrl,
 } from "@/lib/supabase/env";
+import { safeInternalPath } from "@/lib/security/safe-path";
 
 const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
 const AUTH_PAGES_REDIRECT_IF_LOGGED_IN = ["/auth/login", "/auth/register"];
@@ -72,9 +73,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (user && isAuthPageRedirectIfLoggedIn(pathname)) {
-    const next = request.nextUrl.searchParams.get("next") ?? "/dashboard";
-    const safeNext =
-      next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+    const safeNext = safeInternalPath(request.nextUrl.searchParams.get("next"));
     return NextResponse.redirect(new URL(safeNext, request.url));
   }
 

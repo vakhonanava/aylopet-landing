@@ -57,7 +57,7 @@ function StepsBars({ history }: { history: DailyActivityMetrics[] }) {
 
   return (
     <div className="rounded-2xl border border-[#eceae5] bg-white px-5 py-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+      <p className="text-sm font-medium text-slate-600">
         ბოლო {days.length} დღე, ნაბიჯები
       </p>
       {/* Bars and labels are separate rows: a percentage height only resolves
@@ -84,7 +84,7 @@ function StepsBars({ history }: { history: DailyActivityMetrics[] }) {
         {days.map((day) => (
           <span
             key={day.date}
-            className="flex-1 text-center text-[10px] text-slate-400"
+            className="flex-1 text-center text-[10px] text-slate-600"
           >
             {new Date(day.date).toLocaleDateString("ka-GE", {
               weekday: "narrow",
@@ -145,7 +145,7 @@ export function CollarPanel({ collar }: { collar: SmartCollarMetrics | null }) {
       action={
         <div className="flex items-center gap-2">
           <StatusPill tone={COLLAR_STATUS[device.status]} />
-          <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+          <span className="inline-flex items-center gap-1 text-xs text-slate-600">
             <BatteryMedium className="h-3.5 w-3.5" />
             {device.batteryPercent}%
           </span>
@@ -181,7 +181,7 @@ export function CollarPanel({ collar }: { collar: SmartCollarMetrics | null }) {
           />
         </div>
       ) : (
-        <p className="rounded-2xl bg-[#FAFAF8] px-4 py-3 text-sm text-slate-400">
+        <p className="rounded-2xl bg-[#FAFAF8] px-4 py-3 text-sm text-slate-600">
           დღევანდელი მონაცემები ჯერ არ სინქრონიზებულა.
         </p>
       )}
@@ -199,7 +199,7 @@ export function CollarPanel({ collar }: { collar: SmartCollarMetrics | null }) {
           </h3>
 
           {lastFix ? (
-            <p className="mt-3 rounded-2xl bg-[#FAFAF8] px-4 py-3 text-xs text-slate-500">
+            <p className="mt-3 rounded-2xl bg-[#FAFAF8] px-4 py-3 text-xs text-slate-600">
               ბოლო კოორდინატი{" "}
               <span className="font-mono text-[var(--brand-primary)]">
                 {lastFix.latitude.toFixed(4)}, {lastFix.longitude.toFixed(4)}
@@ -207,7 +207,7 @@ export function CollarPanel({ collar }: { collar: SmartCollarMetrics | null }) {
               {`, სიზუსტე ±${lastFix.accuracyMeters} მ`}
             </p>
           ) : (
-            <p className="mt-3 text-sm text-slate-400">
+            <p className="mt-3 text-sm text-slate-600">
               კოორდინატი ჯერ არ მიღებულა.
             </p>
           )}
@@ -222,7 +222,7 @@ export function CollarPanel({ collar }: { collar: SmartCollarMetrics | null }) {
                   <p className="truncate text-sm font-medium text-[var(--brand-primary)]">
                     {zone.name}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     რადიუსი {zone.radiusMeters} მ
                   </p>
                 </div>
@@ -230,7 +230,7 @@ export function CollarPanel({ collar }: { collar: SmartCollarMetrics | null }) {
               </li>
             ))}
             {safeZones.length === 0 ? (
-              <li className="text-sm text-slate-400">
+              <li className="text-sm text-slate-600">
                 უსაფრთხო ზონა დაყენებული არ არის.
               </li>
             ) : null}
@@ -261,7 +261,7 @@ export function CollarPanel({ collar }: { collar: SmartCollarMetrics | null }) {
                     <p className="truncate text-sm font-medium text-[var(--brand-primary)]">
                       {BEHAVIOUR_LABELS[log.signal]}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-600">
                       {log.count} ეპიზოდი, ნორმა {log.baseline}
                     </p>
                   </div>
@@ -281,7 +281,7 @@ export function CollarPanel({ collar }: { collar: SmartCollarMetrics | null }) {
               );
             })}
             {behaviour.length === 0 ? (
-              <li className="text-sm text-slate-400">
+              <li className="text-sm text-slate-600">
                 ქცევითი ჩანაწერი ჯერ არ არის.
               </li>
             ) : null}

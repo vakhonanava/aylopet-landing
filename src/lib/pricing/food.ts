@@ -7,6 +7,14 @@ export function freshFoodPriceLabel(locale: "ka" | "en"): string {
   return locale === "ka" ? `${min}–${max} ₾ / 1 კგ` : `₾${min}–${max} per 1 kg`;
 }
 
+/** Daily fresh-food price per kilogram of body weight, in GEL. */
+export const FRESH_FOOD_DAILY_GEL_PER_KG = 1.2;
+
+/** Guide price for one day of fresh food, in GEL. */
+export function freshFoodDailyGel(weightKg: number): number {
+  return Math.round(weightKg * FRESH_FOOD_DAILY_GEL_PER_KG * 10) / 10;
+}
+
 export type DogSize = "small" | "medium" | "large" | "giant";
 
 /** Breeds with an illustrated portrait (`BreedPortrait`). */
@@ -27,8 +35,8 @@ export interface FreshFoodSizeClass {
 }
 
 /**
- * Daily fresh-food price by size class for the landing page. Each class starts
- * at 1.2 ₾ per kg of body weight per day, taken at the class's lower bound
+ * Dog size classes for the landing page. `fromDailyGel` is the per-kilogram daily
+ * price above, taken at the class's lower bound
  * (≈ 2.2% of body weight in food at the per-kg price above).
  */
 export const FRESH_FOOD_SIZE_CLASSES: FreshFoodSizeClass[] = [

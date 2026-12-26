@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Leaf, Sparkles } from "lucide-react";
-import { GeometricPattern } from "@/components/japandi/LineArtIcons";
-import { FreshFoodHeroVisual } from "@/components/products/FreshFoodHeroVisual";
-import { FreshFruitScene } from "@/components/visual/FreshFruitScene";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { FilmHero } from "@/components/film/FilmHero";
+import { FilmStage } from "@/components/film/FilmStage";
+import type { ShotName } from "@/components/film/shots";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { FOOD_LAYERS } from "@/lib/content/food-layers";
+import { getHomeCopy } from "@/lib/content/home";
 import { ProseSection } from "@/components/marketing/ProseSection";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
@@ -14,11 +15,11 @@ import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { getProducts } from "@/lib/content/products";
 import { freshFoodPriceLabel } from "@/lib/pricing/food";
 
+const MEAL: readonly ShotName[] = ["meal"];
 const INGREDIENTS = FOOD_LAYERS.filter((layer) => layer.id !== "base");
 
 const COPY = {
   ka: {
-    badge: "Gently Cooked",
     priceLabel: "ფასი",
     ingredientsTitle: "მთლიანი ინგრედიენტები",
     ingredientsDescription:
@@ -27,7 +28,6 @@ const COPY = {
     whyTitle: "რატომ Aylopet?",
   },
   en: {
-    badge: "Gently Cooked",
     priceLabel: "Price",
     ingredientsTitle: "Real fruit and vegetables, not powders",
     ingredientsDescription:
@@ -45,35 +45,19 @@ export function FreshFoodPageContent() {
   return (
     <>
       <main className="flex-1 bg-[var(--background-main)]">
-        <section className="relative overflow-hidden bg-[var(--brand-primary)] py-20 text-white lg:py-28">
-          <GeometricPattern className="pointer-events-none absolute inset-0 opacity-30 invert" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-2 lg:px-8">
-            <RevealOnScroll y={20}>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-medium">
-                <Leaf className="h-4 w-4" />
-                {c.badge}
-              </span>
-              <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-                {f.title}
-              </h1>
-              <p className="mt-4 text-lg text-white/85">{f.subheading}</p>
-              <p className="mt-6 inline-flex items-baseline gap-2 rounded-2xl bg-white/10 px-5 py-3">
-                <span className="text-sm text-white/70">{c.priceLabel}</span>
-                <span className="text-2xl font-bold tracking-tight">
-                  {freshFoodPriceLabel(locale)}
-                </span>
-              </p>
-            </RevealOnScroll>
-            <RevealOnScroll y={20} delay={0.1}>
-              <FreshFoodHeroVisual locale={locale} />
-            </RevealOnScroll>
-          </div>
-        </section>
+        <FilmHero shot="food" title={f.title} body={f.subheading}>
+          <p className="mt-7 flex flex-wrap items-baseline gap-x-4">
+            <span className="text-lg text-[#dfe8df]">{c.priceLabel}</span>
+            <span className="font-display text-3xl font-semibold sm:text-4xl">{freshFoodPriceLabel(locale)}</span>
+          </p>
+        </FilmHero>
 
         <section className="relative overflow-hidden bg-[var(--bone-alabaster)] py-16 sm:py-20 lg:py-24">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
-            <RevealOnScroll y={20} className="order-2 flex justify-center lg:order-1">
-              <FreshFruitScene locale={locale} badgeLabel="" />
+            <RevealOnScroll y={20} className="order-2 lg:order-1">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
+                <FilmStage shots={MEAL} alt={getHomeCopy(locale).food.shot} framed />
+              </div>
             </RevealOnScroll>
             <RevealOnScroll y={20} delay={0.1} className="order-1 lg:order-2">
               <SectionHeader
