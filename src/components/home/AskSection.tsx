@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { container, heading, lead, textLink } from "@/components/home/styles";
+import { container, heading, lead } from "@/components/home/styles";
 import { getHomeCopy } from "@/lib/content/home";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 
@@ -78,18 +77,6 @@ export function AskSection() {
             <p className="mt-6 text-base text-[var(--text-secondary)]">
               {copy.sample}. {a.basisLabel}: {current.basis}.
             </p>
-          </div>
-        </div>
-
-        <div className="mt-12 flex flex-col gap-x-14 gap-y-4 border-t border-[#d9dfd6] pt-8 sm:flex-row sm:items-start">
-          <p className="shrink-0 font-display text-4xl font-semibold">{a.price}</p>
-          <div className="max-w-xl">
-            <p className="text-lg leading-relaxed text-[var(--text-body)]">
-              {a.priceNote} {a.limit}
-            </p>
-            <Link href="/products/aylopet-ai#chat" className={`${textLink} mt-1`}>
-              {a.link}
-            </Link>
           </div>
         </div>
       </div>
