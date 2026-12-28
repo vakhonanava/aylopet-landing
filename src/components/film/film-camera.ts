@@ -4,26 +4,39 @@
  * dissolve into each other the way film does.
  */
 
-export interface CameraShot {
-  /** What to show now: the running video, or its still until the video plays. */
-  picture: () => HTMLVideoElement | HTMLImageElement | null;
-  depth: HTMLImageElement;
-  /** What the camera moves towards, and what stays in view when the frame crops the picture. */
-  focus: readonly [number, number];
-  crop: readonly [number, number];
+import type { Point } from "@/components/film/shots";
+
+/** What to show now: the running video, or its still until the video plays. */
+export type Reel = () => HTMLVideoElement | HTMLImageElement | null;
+
+/** One picture as the camera sees it. */
+export interface View {
+  /** Index of the reel and of the depth map that belongs to it. */
+  reel: number;
+  depth: number;
+  /** 1: near and far things move apart as the depth map says. 0: the picture is flat. */
+  relief: number;
+  /** How far the camera has moved in, and what it moves towards. */
+  push: number;
+  focus: Point;
+  /** What stays in view when the frame crops the picture. */
+  crop: Point;
 }
 
 export interface CameraState {
-  /** Shots `from` and `to`, and how far the dissolve between them is (0 to 1). */
-  from: number;
-  to: number;
+  view: View;
+  /** The picture that the first one dissolves into, and how far it has (0 to 1). */
+  next?: View;
   mix: number;
-  /** How far the camera has moved into each of the two shots. */
-  push: readonly [number, number];
+  /** Reels that may be needed next. They are made ready while there is time. */
+  soon?: readonly number[];
+  /** 0: the picture keeps to its frame. 1: it has opened up to the whole canvas. */
+  open?: number;
 }
 
 export interface FilmCamera {
-  set: (state: CameraState) => void;
+  /** With `seamless`, a change of reels continues the same moment: the old picture melts into the new one. */
+  set: (state: CameraState, seamless?: boolean) => void;
   /** Where the viewer looks, -1 to 1 on both axes. */
   look: (x: number, y: number) => void;
   setRunning: (running: boolean) => void;
@@ -48,8 +61,10 @@ out vec4 colour;
 uniform sampler2D pictureA, pictureB, depthA, depthB;
 /** Scale and offset that make a picture cover the frame, as CSS object-fit does. */
 uniform vec4 coverA, coverB;
-uniform vec2 focusA, focusB, look, size;
-uniform float pushA, pushB, dissolve, time;
+/** The part of the canvas that the picture fills: offset and size. */
+uniform vec4 frame;
+uniform vec2 focusA, focusB, look, fade;
+uniform float pushA, pushB, reliefA, reliefB, dissolve, seamless, time;
 
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -58,10 +73,10 @@ float hash(vec2 p) {
 }
 
 /** Finds which point of the flat picture this pixel sees once the camera has moved. */
-vec2 travel(sampler2D depth, vec2 at, vec2 focus, float push) {
+vec2 travel(sampler2D depth, vec2 at, vec2 focus, float push, float relief) {
   vec2 found = at;
   for (int i = 0; i < 6; i++) {
-    float near = texture(depth, found).r - 0.45;
+    float near = (texture(depth, found).r - 0.45) * relief;
     // Near things grow faster, but only by so much: a long flight would tear them apart.
     float zoom = 1.035 + push * 0.9 + min(push, 0.16) * near;
     found = focus + (at - focus) / zoom - look * near;
@@ -69,8 +84,8 @@ vec2 travel(sampler2D depth, vec2 at, vec2 focus, float push) {
   return clamp(found, vec2(0.001), vec2(0.999));
 }
 
-vec3 shoot(sampler2D picture, sampler2D depth, vec4 cover, vec2 focus, float push) {
-  vec2 at = travel(depth, screen * cover.xy + cover.zw, focus, push);
+vec3 shoot(sampler2D picture, sampler2D depth, vec4 cover, vec2 focus, float push, float relief) {
+  vec2 at = travel(depth, (screen - frame.xy) / frame.zw * cover.xy + cover.zw, focus, push, relief);
   vec3 seen = texture(picture, at).rgb;
   // Halation: bright light bleeds warm into the film around it.
   vec3 glow = vec3(0.0);
@@ -83,13 +98,18 @@ vec3 shoot(sampler2D picture, sampler2D depth, vec4 cover, vec2 focus, float pus
 }
 
 void main() {
-  vec3 seen = shoot(pictureA, depthA, coverA, focusA, pushA);
+  vec3 seen = shoot(pictureA, depthA, coverA, focusA, pushA, reliefA);
   if (dissolve > 0.0) {
-    vec3 next = shoot(pictureB, depthB, coverB, focusB, pushB);
+    vec3 next = shoot(pictureB, depthB, coverB, focusB, pushB, reliefB);
     // The bright parts of the next shot come through first, as in an optical print.
     float light = dot(next, vec3(0.3, 0.59, 0.11));
     float amount = smoothstep(0.0, 0.5, dissolve * 1.5 - (1.0 - light) * 0.5);
-    seen = mix(seen, next, amount) * (1.0 - 0.3 * sin(dissolve * 3.14159));
+    float dim = 1.0 - 0.3 * sin(dissolve * 3.14159);
+    seen = mix(seen, next, mix(amount, dissolve, seamless)) * mix(dim, 1.0, seamless);
+  }
+  // While a picture above the words grows, its lower and upper edges run out into the dark.
+  if (fade.x > 0.0) {
+    seen *= smoothstep(0.0, fade.x, screen.y - frame.y) * smoothstep(0.0, fade.y, frame.y + frame.w - screen.y);
   }
   vec2 edge = screen - 0.5;
   seen *= 1.0 - dot(edge, edge) * 0.55;
@@ -99,10 +119,18 @@ void main() {
 }`;
 
 const LOOK_REACH = 0.016;
+/** Milliseconds in which one picture melts into another picture of the same moment. */
+const MELT = 280;
 /** Milliseconds between pictures at rest: every second frame of a 60 Hz screen. */
 const REST_FRAME = 32;
 
-export function createFilmCamera(canvas: HTMLCanvasElement, shots: CameraShot[]): FilmCamera | null {
+/** `place` is the part of the canvas that the picture keeps to while it is not open. */
+export function createFilmCamera(
+  canvas: HTMLCanvasElement,
+  place: HTMLElement,
+  reels: Reel[],
+  depths: HTMLImageElement[],
+): FilmCamera | null {
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: false,
@@ -131,19 +159,33 @@ export function createFilmCamera(canvas: HTMLCanvasElement, shots: CameraShot[])
     look: at("look"),
     pushA: at("pushA"),
     pushB: at("pushB"),
+    reliefA: at("reliefA"),
+    reliefB: at("reliefB"),
+    frame: at("frame"),
+    fade: at("fade"),
     dissolve: at("dissolve"),
+    seamless: at("seamless"),
     time: at("time"),
   };
   ["pictureA", "pictureB", "depthA", "depthB"].forEach((name, unit) => gl.uniform1i(at(name), unit));
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 
-  const reels = shots.map((shot) => {
-    const depth = texture(gl);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shot.depth);
-    return { shot, depth, picture: texture(gl), shown: null as unknown, frame: -1, ratio: 16 / 9 };
+  const maps = depths.map((image) => {
+    const map = texture(gl);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    return map;
   });
+  const films = reels.map((reel) => ({
+    reel,
+    picture: texture(gl),
+    shown: null as unknown,
+    frame: -1,
+    ratio: 16 / 9,
+  }));
 
-  let state: CameraState = { from: 0, to: 0, mix: 0, push: [0, 0] };
+  let state: CameraState | null = null;
+  /** What was in view before a seamless change of reels, and when that was. */
+  let melting: { view: View; since: number } | null = null;
   const wanted = { x: 0, y: 0 };
   const eye = { x: 0, y: 0 };
   let running = false;
@@ -151,8 +193,21 @@ export function createFilmCamera(canvas: HTMLCanvasElement, shots: CameraShot[])
   let request = 0;
   let last = 0;
   let moved = 0;
+  /** `place` in parts of the canvas, measured from the lower left corner. */
+  let rest = [0, 0, 1, 1];
+  let area = rest;
 
   const resize = () => {
+    const whole = canvas.getBoundingClientRect();
+    const part = place.getBoundingClientRect();
+    if (whole.width && whole.height) {
+      rest = [
+        (part.left - whole.left) / whole.width,
+        (whole.bottom - part.bottom) / whole.height,
+        part.width / whole.width,
+        part.height / whole.height,
+      ];
+    }
     const density = Math.min(window.devicePixelRatio || 1, 1.5);
     const width = Math.round(canvas.clientWidth * density);
     const height = Math.round(canvas.clientHeight * density);
@@ -163,36 +218,46 @@ export function createFilmCamera(canvas: HTMLCanvasElement, shots: CameraShot[])
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  observer.observe(place);
   resize();
 
-  /** Uploads the current frame of a shot. Returns false while there is nothing to show yet. */
-  const load = (index: number, unit: number) => {
-    const reel = reels[index];
-    const picture = reel.shot.picture();
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, reel.picture);
-    if (picture) {
-      const video = picture instanceof HTMLVideoElement;
-      const frame = video ? picture.currentTime : 0;
-      if (reel.shown !== picture || reel.frame !== frame) {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, picture);
-        reel.shown = picture;
-        reel.frame = frame;
-        reel.ratio = video ? picture.videoWidth / picture.videoHeight : picture.naturalWidth / picture.naturalHeight;
-      }
-    }
-    gl.activeTexture(gl.TEXTURE2 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, reel.depth);
-    return reel.shown !== null;
+  /** Uploads the current frame of a reel. Returns false if it has not changed. */
+  const upload = (film: (typeof films)[number]) => {
+    const picture = film.reel();
+    if (!picture) return false;
+    const video = picture instanceof HTMLVideoElement;
+    // A video on its way to another point still holds the picture from before.
+    if (video && picture.seeking) return false;
+    const frame = video ? picture.currentTime : 0;
+    if (film.shown === picture && film.frame === frame) return false;
+    gl.bindTexture(gl.TEXTURE_2D, film.picture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, picture);
+    film.shown = picture;
+    film.frame = frame;
+    film.ratio = video ? picture.videoWidth / picture.videoHeight : picture.naturalWidth / picture.naturalHeight;
+    return true;
   };
 
-  const frameShot = (index: number, cover: WebGLUniformLocation | null, focus: WebGLUniformLocation | null) => {
-    const { shot, ratio } = reels[index];
-    const frame = canvas.width / canvas.height;
-    const wide = Math.min(1, frame / ratio);
-    const tall = Math.min(1, ratio / frame);
-    gl.uniform4f(cover, wide, tall, shot.crop[0] * (1 - wide), (1 - shot.crop[1]) * (1 - tall));
-    gl.uniform2f(focus, shot.focus[0], 1 - shot.focus[1]);
+  /** Hands a picture and its depth to the shader. Returns false while there is nothing to show yet. */
+  const load = ({ reel, depth }: View, unit: number, frozen = false) => {
+    const film = films[reel];
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    if (!frozen) upload(film);
+    gl.bindTexture(gl.TEXTURE_2D, film.picture);
+    gl.activeTexture(gl.TEXTURE2 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, maps[depth]);
+    return film.shown !== null;
+  };
+
+  const aim = (view: View, side: "A" | "B") => {
+    const { ratio } = films[view.reel];
+    const shape = (canvas.width * area[2]) / (canvas.height * area[3]);
+    const wide = Math.min(1, shape / ratio);
+    const tall = Math.min(1, ratio / shape);
+    gl.uniform4f(uniforms[`cover${side}`], wide, tall, view.crop[0] * (1 - wide), (1 - view.crop[1]) * (1 - tall));
+    gl.uniform2f(uniforms[`focus${side}`], view.focus[0], 1 - view.focus[1]);
+    gl.uniform1f(uniforms[`push${side}`], view.push);
+    gl.uniform1f(uniforms[`relief${side}`], view.relief);
   };
 
   const draw = (now: number) => {
@@ -208,23 +273,35 @@ export function createFilmCamera(canvas: HTMLCanvasElement, shots: CameraShot[])
     eye.x += (wanted.x + sway.x - eye.x) * follow;
     eye.y += (wanted.y + sway.y - eye.y) * follow;
 
-    if (!load(state.from, 0)) return;
-    const blending = state.mix > 0 && state.to !== state.from && load(state.to, 1);
-    frameShot(state.from, uniforms.coverA, uniforms.focusA);
-    frameShot(state.to, uniforms.coverB, uniforms.focusB);
+    if (!state) return;
+    const melted = melting ? (now - melting.since) / MELT : 1;
+    if (melting && (melted >= 1 || !films[melting.view.reel].shown)) melting = null;
+    const [first, second, mix] = melting
+      ? [melting.view, state.view, Math.max(0, melted)]
+      : [state.view, state.next, state.mix];
+    if (!load(first, 0, !!melting)) return;
+    const open = state.open ?? 0;
+    area = rest.map((side, i) => side + ((i < 2 ? 0 : 1) - side) * open);
+    gl.uniform4f(uniforms.frame, area[0], area[1], area[2], area[3]);
+    const above = 1 - area[1] - area[3];
+    gl.uniform2f(uniforms.fade, rest[1] > 0.15 ? area[1] * Math.min(0.4, open * 2) : 0, Math.max(above, 0.001));
+    aim(first, "A");
+    const blending = second && load(second, 1);
+    if (second) aim(second, "B");
     gl.uniform2f(uniforms.look, eye.x * LOOK_REACH, -eye.y * LOOK_REACH);
-    gl.uniform1f(uniforms.pushA, state.push[0]);
-    gl.uniform1f(uniforms.pushB, state.push[1]);
-    gl.uniform1f(uniforms.dissolve, blending ? state.mix : 0);
+    gl.uniform1f(uniforms.dissolve, blending ? mix : 0);
+    gl.uniform1f(uniforms.seamless, melting ? 1 : 0);
     gl.uniform1f(uniforms.time, time % 100);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     canvas.dataset.live = "";
+    if (!melting) state.soon?.some((reel) => upload(films[reel]));
   };
 
   return {
-    set: (next) => {
-      state = next;
+    set: (next, seamless) => {
       moved = performance.now();
+      if (seamless && state && state.view.reel !== next.view.reel) melting = { view: state.view, since: moved };
+      state = next;
     },
     look: (x, y) => {
       wanted.x = x;

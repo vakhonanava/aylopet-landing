@@ -6,7 +6,7 @@ import { FoodPriceSection } from "@/components/home/FoodPriceSection";
 import { FoundersSection } from "@/components/home/FoundersSection";
 import { OfferSection } from "@/components/home/OfferSection";
 import { PartnersSection } from "@/components/home/PartnersSection";
-import { ProfileSection } from "@/components/home/ProfileSection";
+import { ProfileCard } from "@/components/home/ProfileCard";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
 import { TrustSection } from "@/components/home/TrustSection";
 import { ValueSection } from "@/components/home/ValueSection";
@@ -29,8 +29,9 @@ export default function Home() {
   return (
     <>
       <main className="flex-1">
-        <FilmStory />
-        <ProfileSection />
+        <FilmStory>
+          <ProfileCard />
+        </FilmStory>
         <AskSection />
         <ValueSection />
         <FoodPriceSection />

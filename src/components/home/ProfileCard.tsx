@@ -1,22 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { useRef } from "react";
 import { FileText } from "lucide-react";
-import { FilmBackdrop } from "@/components/film/FilmBackdrop";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { container, heading, lead, textLink } from "@/components/home/styles";
+import { container } from "@/components/home/styles";
 import { getHomeCopy } from "@/lib/content/home";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 
 /** Sample weigh-ins, July to December, as heights in the chart below. */
 const WEIGHT_LINE = "0,46 96,38 192,42 288,34 384,39 480,36";
 
-export function ProfileSection() {
+/** The profile of one dog. On the home page it rises over the last shot of the film and becomes the next page. */
+export function ProfileCard() {
   const { locale } = useLocale();
   const copy = getHomeCopy(locale);
   const p = copy.profile;
-  const sectionRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -42,34 +41,8 @@ export function ProfileSection() {
   );
 
   return (
-    <section ref={sectionRef} id="platform" className="relative bg-[var(--film)] text-white motion-safe:-mt-[140svh]">
-      {/* Lies under the end of the film before it, and appears when that one has gone dark. */}
-      <div aria-hidden className="absolute inset-x-0 bottom-full hidden h-svh bg-[var(--film)] motion-safe:block" />
-      {/* The evening at home stays put while the profile rises over it and becomes the next page. */}
-      <div className="sticky top-0 h-svh overflow-hidden">
-        <FilmBackdrop shot="home" alt={p.shot} />
-      </div>
-
-      <div className={`${container} relative -mt-[100svh] overflow-x-clip`}>
-        <div data-film className="motion-safe:h-[185svh]">
-          <div className="sticky top-0 flex h-svh flex-col justify-end pb-24 lg:w-[52%] lg:justify-center lg:pb-0">
-            <h2 className={heading}>{p.title}</h2>
-            <p className={`${lead} mt-5 max-w-xl text-[#dfe8df]`}>{p.body}</p>
-            <ul className="mt-5 space-y-3 lg:mt-8 lg:space-y-5">
-              {p.starts.map((start) => (
-                <li key={start.title}>
-                  <h3>
-                    <Link href={start.href} className={`${textLink} sm:text-xl focus-visible:outline-white`}>
-                      {start.title}
-                    </Link>
-                  </h3>
-                  <p className="text-base text-[#dfe8df] sm:text-lg">{start.body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
+    <div ref={sectionRef} className="relative overflow-x-clip">
+      <div className={container}>
         <div data-card-place className="text-[var(--forest-deep)]">
           <figure
             data-card
@@ -151,6 +124,6 @@ export function ProfileSection() {
           </figure>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
