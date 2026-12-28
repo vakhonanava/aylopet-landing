@@ -58,8 +58,9 @@ export function FoodPriceSection() {
   );
 
   const price = freshFoodDailyGel(weight);
-  const { example } =
+  const current =
     FRESH_FOOD_SIZE_CLASSES.findLast((item) => weight >= item.weightKg.min) ?? FRESH_FOOD_SIZE_CLASSES[0];
+  const { example } = current;
   const filled = ((weight - MIN_KG) / (MAX_KG - MIN_KG)) * 100;
 
   return (
@@ -105,6 +106,28 @@ export function FoodPriceSection() {
             style={{ backgroundImage: `linear-gradient(to right, #fff ${filled}%, rgb(255 255 255 / 0.35) ${filled}%)` }}
             className="weight-range mt-4"
           />
+          <div className="mt-5 grid grid-cols-4 gap-2">
+            {FRESH_FOOD_SIZE_CLASSES.map((size) => {
+              const { min, max } = size.weightKg;
+              const active = size === current;
+              return (
+                <button
+                  key={size.size}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    hint.current?.kill();
+                    setWeight(min);
+                  }}
+                  className={`min-h-11 cursor-pointer rounded-full border text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-base ${
+                    active ? "border-white bg-white text-[var(--forest-deep)]" : "border-white/45 hover:border-white"
+                  }`}
+                >
+                  {max ? `${min}–${max}` : `${min}+`} {f.unit}
+                </button>
+              );
+            })}
+          </div>
 
           <div className="mt-6 flex items-center gap-5">
             {example.photo ? (

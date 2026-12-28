@@ -39,7 +39,10 @@ export interface HomeCopy {
     shot: string;
     title: string;
     body: string;
-    link: string;
+    /** The two ways to begin, under the headline. */
+    starts: { title: string; body: string; href: string }[];
+    cardTitle: string;
+    cardBody: string;
     dog: string;
     facts: string;
     dueLabel: string;
@@ -57,9 +60,14 @@ export interface HomeCopy {
     pick: string;
     answers: SampleAnswer[];
     basisLabel: string;
+  };
+  value: {
+    title: string;
     price: string;
-    priceNote: string;
-    limit: string;
+    coffee: { name: string; detail: string };
+    ai: { name: string; detail: string };
+    punchline: string;
+    note: string;
     link: string;
   };
   food: {
@@ -75,10 +83,17 @@ export interface HomeCopy {
     link: string;
   };
   founders: { title: string; dante: FounderDog; pepi: FounderDog; link: string; credit: string };
-  offer: { title: string; body: string; rows: { amount: string; what: string; detail: string }[] };
+  offer: {
+    title: string;
+    body: string;
+    steps: { title: string; body: string }[];
+    lossTitle: string;
+    rows: { amount: string; what: string; detail: string }[];
+  };
   reviews: { title: string; body: string };
   faq: { title: string; all: string };
-  partners: { title: string; body: string; link: string };
+  partners: { title: string; body: string; groups: { title: string; body: string }[]; link: string };
+  trust: { title: string; body: string }[];
   close: { title: string; body: string; shot: string };
 }
 
@@ -90,7 +105,7 @@ const KA: HomeCopy = {
   hero: {
     titleTop: "მეტი წელი,",
     titleBottom: "მეტი სიყვარული",
-    lead: "შენი ძაღლის ჯანმრთელობა, კვება და ყოველდღიური რჩევები ერთ ადგილას.",
+    lead: "დაეხმარე შენს ძაღლს, იცხოვროს უფრო დიდხანს და ჯანმრთელად, AylopetAI-ის პერსონალურ ასისტენტთან ერთად.",
     note: "რეგისტრაცია უფასოა.",
     shot: "მზის ჩასვლისას ფერდობზე დგას დანტე, შავი კანე კორსო, მის წინ ზის პეპი, შავ-თეთრი ფრანგული ბულდოგი",
   },
@@ -102,7 +117,7 @@ const KA: HomeCopy = {
         view: "food",
         shot: "დანტე თასიდან ახალმომზადებულ საკვებს ჭამს",
         name: "კვება",
-        title: "საკვები, რომელიც მას ერგება",
+        title: "ძაღლის ცოცხალი საკვები",
         body: "ნაზად მომზადებული ცოცხალი რაციონი. ულუფას წონის, ასაკისა და აქტივობის მიხედვით ვითვლით.",
         status: "უკვე მზადდება",
         link: "ნახე საკვები",
@@ -112,7 +127,7 @@ const KA: HomeCopy = {
         view: "ai",
         shot: "პეპი თავს ოდნავ ხრის და ყურადღებით გისმენს",
         name: "AylopetAI",
-        title: "რჩევა, რომელიც მის ისტორიას იცნობს",
+        title: "თქვენი ძაღლის პერსონალური ციფრული ასისტენტი",
         body: "AylopetAI პასუხობს ანალიზების, კვებისა და შენი ჩანაწერების მიხედვით.",
         status: "მოლოდინის სიაში",
         link: "ნახე AylopetAI",
@@ -122,7 +137,7 @@ const KA: HomeCopy = {
         view: "collar",
         shot: "დანტე ყელსაბამით მაღალ ბალახში მორბის",
         name: "ყელსაბამი",
-        title: "ყელსაბამი, რომელიც დღეს ითვლის",
+        title: "GPS, აქტივობა და AI, ერთ ყელსაბამში",
         body: "მდებარეობა და აქტივობა პირდაპირ ძაღლის პროფილში მოხვდება.",
         status: "ჯერ მუშავდება",
         link: "ნახე ყელსაბამი",
@@ -132,7 +147,7 @@ const KA: HomeCopy = {
         view: "dna",
         shot: "ძაღლის თაფლისფერი თვალი ძალიან ახლოდან",
         name: "დნმ",
-        title: "დნმ, რომელიც ჯიშს ხსნის",
+        title: "გაიცანი შენი ძაღლი გენეტიკის დონეზე",
         body: "გენეტიკური ანალიზი ჯიშსა და თანდაყოლილ თავისებურებებს აჩვენებს. ეს ჩვენი ყველაზე შორეული ეტაპია.",
         status: "ჯერ მუშავდება",
         link: "ნახე დნმ",
@@ -142,9 +157,22 @@ const KA: HomeCopy = {
   },
   profile: {
     shot: "საღამოს სახლში ქალი ტელეფონს უყურებს და იღიმის, პეპი კი გვერდით უწევს",
-    title: "ვაქცინა, წონა და ანალიზი აღარ დაგეკარგება",
-    body: "შენი ძაღლის პროფილი გაჩვენებს, რისი ვადა ახლოვდება, და ყველა დოკუმენტს ერთად ინახავს.",
-    link: "შექმენი პროფილი",
+    title: "შემოუერთდი, დაიწყე AI ზრუნვით",
+    body: "მოლოდინის სია და AylopetAI, ორი ნაბიჯი, რომელიც პირველ რიგში გაძლევს წვდომას.",
+    starts: [
+      {
+        title: "შემოუერთდი სიას",
+        body: "დარეგისტრირდი და მიიღე უფასო კონსულტაცია.",
+        href: "/onboarding/platform",
+      },
+      {
+        title: "ინტერაქტიული კონსულტაცია",
+        body: "დასვი კითხვა და მიიღე პასუხი შენი ძაღლის მიხედვით.",
+        href: "/products/aylopet-ai#chat",
+      },
+    ],
+    cardTitle: "ვაქცინა, წონა და ანალიზი აღარ დაგეკარგება",
+    cardBody: "შენი ძაღლის პროფილი გაჩვენებს, რისი ვადა ახლოვდება, და ყველა დოკუმენტს ერთად ინახავს.",
     dog: "როკი",
     facts: "კორგი, 2 წლის",
     dueLabel: "ახლოვდება",
@@ -165,7 +193,7 @@ const KA: HomeCopy = {
     ],
   },
   ai: {
-    title: "ჰკითხე შენს ძაღლზე და არა ძაღლებზე ზოგადად",
+    title: "ესაუბრე შენი ძაღლის პერსონალურ ასისტენტს",
     body: "ეს როკია, 2 წლის კორგი, 12 კგ, მგრძნობიარე კუჭით. აირჩიე კითხვა.",
     pick: "კითხვის არჩევა",
     basisLabel: "რას ეყრდნობა",
@@ -189,14 +217,19 @@ const KA: HomeCopy = {
         basis: "ვაქცინების კალენდარი",
       },
     ],
-    price: "15 ₾ თვეში",
-    priceNote: "დაახლოებით ერთი ფინჯანი ყავა. პირველი 3 თვე უფასოა, თუ ახლა დარეგისტრირდები.",
-    limit: "AylopetAI ვეტერინარს არ ცვლის.",
+  },
+  value: {
+    title: "15 ₾ თვეში, სრულიად სხვა შედეგი",
+    price: "15 ₾",
+    coffee: { name: "ყავა", detail: "15 წუთიანი სიამოვნება" },
+    ai: { name: "AylopetAI", detail: "პერსონალური ასისტენტი მთელი თვით" },
+    punchline: "შენი ძაღლის ჯანმრთელობა ყავაზე მნიშვნელოვანია.",
+    note: "პირველი 3 თვე უფასოა, თუ ახლა დარეგისტრირდები. AylopetAI ვეტერინარს არ ცვლის.",
     link: "გახსენი AylopetAI",
   },
   food: {
     shot: "თასში ქათამი, ბრინჯი, სტაფილო და ბარდა იყრება, უკან შავი ძაღლი ელოდება",
-    title: "რა ღირს მისი კვება?",
+    title: "ფასი ძაღლის ზომის მიხედვით",
     body: "აირჩიე შენი ძაღლის წონა.",
     slider: "ძაღლის წონა კილოგრამებში",
     unit: "კგ",
@@ -226,8 +259,14 @@ const KA: HomeCopy = {
     credit: "ამ გვერდის კადრებში დანტე და პეპი არიან. კადრები ხელოვნური ინტელექტით, მათი ფოტოების მიხედვით შევქმენით.",
   },
   offer: {
-    title: "რას მიიღებ, თუ ახლა დარეგისტრირდები",
+    title: "როგორ მუშაობს მომლოდინეთა სია",
     body: "პირველი 200 წევრი Ambassador ხდება. გადახდა ახლა არ არის საჭირო.",
+    steps: [
+      { title: "შემოუერთდი waitlist-ს", body: "30 წამიანი რეგისტრაცია, შეზღუდულ ადგილებზე" },
+      { title: "მიიღე Ambassador სტატუსი", body: "ექსკლუზიური საჩუქრებით" },
+      { title: "დაიწყე პერსონალური ზრუნვა", body: "პროდუქტის ჩაშვებიდან პირველივე დღეს" },
+    ],
+    lossTitle: "რას კარგავთ ლოდინით?",
     rows: [
       { amount: "3 თვე", what: "AylopetAI უფასოდ", detail: "შემდეგ 15 ₾ თვეში" },
       { amount: "3 თვე", what: "ყელსაბამის გამოწერა უფასოდ", detail: "როცა ყელსაბამი გამოვა" },
@@ -235,17 +274,34 @@ const KA: HomeCopy = {
     ],
   },
   reviews: {
-    title: "უკვე სცადე? მოგვიყევი",
-    body: "რა შეიცვალა შენი ძაღლისთვის? რამდენიმე სიტყვა საკმარისია.",
+    title: "მეტი სიყვარული, ნამდვილი ისტორიები",
+    body: "გაგვიზიარე შენი გამოცდილება. ყოველი ისტორია გვეხმარება უკეთესი ზრუნვის შექმნაში.",
   },
-  faq: { title: "რას გვეკითხებიან", all: "ნახე ყველა კითხვა" },
+  faq: { title: "ხშირი კითხვები", all: "ნახე ყველა კითხვა" },
   partners: {
-    title: "კლინიკა, თავშესაფარი ან მაღაზია გაქვს?",
+    title: "გაიზარდე Aylopet-თან ერთად",
     body: "ერთად ვადგენთ კვების გეგმებს, ვაწვდით საკვებს და ვეხმარებით ძაღლებს აყვანის შემდეგ.",
+    groups: [
+      { title: "ვეტერინარული კლინიკები", body: "ერთობლივად შედგენილი კვების გეგმები და რეფერალური პროგრამა." },
+      {
+        title: "თავშესაფრები და მაშველი ორგანიზაციები",
+        body: "შეღავათიანი რაციონი და მხარდაჭერა ძაღლის აყვანის შემდეგ.",
+      },
+      { title: "საცალო ქსელები და ონლაინ მაღაზიები", body: "დისტრიბუცია, ერთობლივი კამპანიები და მარაგის მხარდაჭერა." },
+      {
+        title: "კორპორაციები და ბრიდერები",
+        body: "სარგებელი თანამშრომლების ოთხფეხა მეგობრებისთვის და ჯიშზე მორგებული პროგრამები.",
+      },
+    ],
     link: "მოგვწერე პარტნიორობაზე",
   },
+  trust: [
+    { title: "ვეტერინარული ექსპერტიზა", body: "კვების გეგმა, შექმნილი ვეტერინარული სტანდარტების შესაბამისად" },
+    { title: "გადახდა ახლა არ არის საჭირო", body: "სიაში გაწევრიანება სრულიად უფასოა" },
+    { title: "მონაცემების უსაფრთხოება", body: "შენი და შენი ძაღლის ინფორმაცია დაცულია" },
+  ],
   close: {
-    title: "გაგვაცანი შენი ძაღლი",
+    title: "შემოუერთდი Ambassador სიას",
     body: "სახელი, ჯიში და წონა საკმარისია. დანარჩენს მერე დაამატებ.",
     shot: "დანტე და პეპი მზის ჩასვლისას გორაზე გვერდიგვერდ სხედან, დანტე პეპისკენ იხრება",
   },
@@ -259,7 +315,7 @@ const EN: HomeCopy = {
   hero: {
     titleTop: "More years,",
     titleBottom: "more love",
-    lead: "Your dog's health, food and everyday advice in one place.",
+    lead: "Help your dog live a longer, healthier life with AylopetAI's personal assistant.",
     note: "Registration is free.",
     shot: "Dante, a black Cane Corso, stands on a hillside at sunset, and Pepi, a black and white French Bulldog, sits in front of him",
   },
@@ -271,7 +327,7 @@ const EN: HomeCopy = {
         view: "food",
         shot: "Dante eats a freshly cooked meal from his bowl",
         name: "Food",
-        title: "Food that fits your dog",
+        title: "Fresh dog food: a nutrition evolution for your best friend",
         body: "Gently cooked fresh meals. We work out the portion from weight, age and activity.",
         status: "Already in production",
         link: "See the food",
@@ -281,7 +337,7 @@ const EN: HomeCopy = {
         view: "ai",
         shot: "Pepi tilts her head and listens closely",
         name: "AylopetAI",
-        title: "Advice that knows the history",
+        title: "Your dog's personal digital nutritionist",
         body: "AylopetAI answers from the lab results, the diet and your own notes.",
         status: "On the waitlist",
         link: "See AylopetAI",
@@ -291,7 +347,7 @@ const EN: HomeCopy = {
         view: "collar",
         shot: "Dante runs through tall grass, wearing a collar",
         name: "Collar",
-        title: "A collar that keeps count of the day",
+        title: "GPS, activity, and AI, in one collar",
         body: "Location and activity will go straight into your dog's profile.",
         status: "Still in development",
         link: "See the collar",
@@ -301,7 +357,7 @@ const EN: HomeCopy = {
         view: "dna",
         shot: "A dog's amber eye, seen from very close",
         name: "DNA",
-        title: "DNA that explains the breed",
+        title: "Get to know your dog at the genetic level",
         body: "Genetic analysis shows breed and inherited traits. It is our furthest stage.",
         status: "Still in development",
         link: "See the DNA plan",
@@ -311,9 +367,22 @@ const EN: HomeCopy = {
   },
   profile: {
     shot: "In the evening at home a woman smiles at her phone while Pepi lies beside her",
-    title: "Never lose a vaccine date, a weight or a lab result",
-    body: "Your dog's profile shows what is due next and keeps every document together.",
-    link: "Create a profile",
+    title: "Join now, start with AI care",
+    body: "Waitlist and AylopetAI, two steps that put you first in line for access.",
+    starts: [
+      {
+        title: "Join the waitlist",
+        body: "Register and get a free consultation.",
+        href: "/onboarding/platform",
+      },
+      {
+        title: "Interactive consultation",
+        body: "Ask a question and get an answer that fits your dog.",
+        href: "/products/aylopet-ai#chat",
+      },
+    ],
+    cardTitle: "Never lose a vaccine date, a weight or a lab result",
+    cardBody: "Your dog's profile shows what is due next and keeps every document together.",
     dog: "Rocky",
     facts: "Corgi, 2 years old",
     dueLabel: "Coming up",
@@ -334,7 +403,7 @@ const EN: HomeCopy = {
     ],
   },
   ai: {
-    title: "Ask about your dog, not dogs in general",
+    title: "Talk to your pet's nutrition expert",
     body: "This is Rocky, a 2-year-old corgi, 12 kg, with a sensitive stomach. Pick a question.",
     pick: "Pick a question",
     basisLabel: "Based on",
@@ -358,14 +427,19 @@ const EN: HomeCopy = {
         basis: "Vaccine calendar",
       },
     ],
-    price: "₾15 a month",
-    priceNote: "About one cup of coffee. The first 3 months are free if you register now.",
-    limit: "AylopetAI does not replace your vet.",
+  },
+  value: {
+    title: "₾15 a month, a completely different impact",
+    price: "₾15",
+    coffee: { name: "Coffee", detail: "A 15 minute pick me up" },
+    ai: { name: "AylopetAI", detail: "A personal nutritionist for a whole month" },
+    punchline: "Your dog's health matters more than a cup of coffee.",
+    note: "The first 3 months are free if you register now. AylopetAI does not replace your vet.",
     link: "Open AylopetAI",
   },
   food: {
     shot: "Chicken, rice, carrots and peas fall into a bowl while a black dog waits behind it",
-    title: "What does feeding your dog cost?",
+    title: "Price by your dog's size",
     body: "Choose your dog's weight.",
     slider: "Dog's weight in kilograms",
     unit: "kg",
@@ -395,8 +469,14 @@ const EN: HomeCopy = {
     credit: "The film on this page stars Dante and Pepi. We made it with AI, from their photos.",
   },
   offer: {
-    title: "What you get if you register now",
+    title: "3 steps, from waitlist to access",
     body: "The first 200 members become Ambassadors. No payment needed today.",
+    steps: [
+      { title: "Join the waitlist", body: "30 second signup, limited spots." },
+      { title: "Get Ambassador status", body: "With exclusive perks." },
+      { title: "Start personalized care", body: "From the very first day of launch." },
+    ],
+    lossTitle: "What you lose by waiting",
     rows: [
       { amount: "3 months", what: "of AylopetAI, free", detail: "Then ₾15 a month" },
       { amount: "3 months", what: "of the collar plan, free", detail: "Once the collar is out" },
@@ -404,17 +484,28 @@ const EN: HomeCopy = {
     ],
   },
   reviews: {
-    title: "Tried it already? Tell us",
-    body: "What changed for your dog? A few words are enough.",
+    title: "Pet parents who trust Aylopet",
+    body: "Share your experience. Every story helps us build better care.",
   },
-  faq: { title: "What people ask us", all: "See all questions" },
+  faq: { title: "Common questions", all: "See all questions" },
   partners: {
-    title: "Do you run a clinic, a shelter or a shop?",
+    title: "Grow with Aylopet",
     body: "We build feeding plans together, supply the food, and support dogs after adoption.",
+    groups: [
+      { title: "Vet clinics", body: "Co-branded nutrition plans and a referral program." },
+      { title: "Shelters & rescues", body: "Subsidized rations and support after adoption." },
+      { title: "Retail & ecommerce", body: "In-store and online distribution, joint campaigns and stock support." },
+      { title: "Corporate & breeders", body: "Benefits for employees with pets, and breed-specific programs." },
+    ],
     link: "Write to us about partnership",
   },
+  trust: [
+    { title: "Vet backed nutrition", body: "Plans built on veterinary nutrition standards" },
+    { title: "No payment now", body: "Joining the waitlist is completely free" },
+    { title: "Data privacy", body: "Your and your dog's information stays protected" },
+  ],
   close: {
-    title: "Introduce us to your dog",
+    title: "Join the Ambassador waitlist",
     body: "A name, a breed and a weight are enough. You can add the rest later.",
     shot: "Dante and Pepi sit side by side on a hill at sunset, and Dante leans down to Pepi",
   },

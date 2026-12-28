@@ -42,7 +42,7 @@ export function ProfileSection() {
   );
 
   return (
-    <section ref={sectionRef} id="value" className="relative bg-[var(--film)] text-white motion-safe:-mt-[140svh]">
+    <section ref={sectionRef} id="platform" className="relative bg-[var(--film)] text-white motion-safe:-mt-[140svh]">
       {/* Lies under the end of the film before it, and appears when that one has gone dark. */}
       <div aria-hidden className="absolute inset-x-0 bottom-full hidden h-svh bg-[var(--film)] motion-safe:block" />
       {/* The evening at home stays put while the profile rises over it and becomes the next page. */}
@@ -55,9 +55,18 @@ export function ProfileSection() {
           <div className="sticky top-0 flex h-svh flex-col justify-end pb-24 lg:w-[52%] lg:justify-center lg:pb-0">
             <h2 className={heading}>{p.title}</h2>
             <p className={`${lead} mt-5 max-w-xl text-[#dfe8df]`}>{p.body}</p>
-            <Link href={copy.registerHref} className={`${textLink} mt-3 self-start focus-visible:outline-white`}>
-              {p.link}
-            </Link>
+            <ul className="mt-5 space-y-3 lg:mt-8 lg:space-y-5">
+              {p.starts.map((start) => (
+                <li key={start.title}>
+                  <h3>
+                    <Link href={start.href} className={`${textLink} sm:text-xl focus-visible:outline-white`}>
+                      {start.title}
+                    </Link>
+                  </h3>
+                  <p className="text-base text-[#dfe8df] sm:text-lg">{start.body}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
@@ -66,17 +75,23 @@ export function ProfileSection() {
             data-card
             className="rounded-t-3xl bg-white px-5 pt-6 max-sm:-mx-5 shadow-[0_-2px_50px_rgba(13,46,39,0.12)] sm:px-10 sm:pt-9 lg:px-14"
           >
-            <figcaption className="flex items-end justify-between gap-4 border-b border-[#d9dfd6] pb-6">
-              <span>
-                <span className="block font-display text-4xl font-semibold sm:text-5xl">{p.dog}</span>
-                <span className="mt-1 block text-lg text-[var(--text-body)]">{p.facts}</span>
+            <figcaption>
+              <h3 className="max-w-3xl font-display text-2xl leading-snug font-semibold text-balance sm:text-4xl">
+                {p.cardTitle}
+              </h3>
+              <p className="mt-3 max-w-2xl text-lg leading-relaxed text-pretty text-[var(--text-body)]">{p.cardBody}</p>
+              <span className="mt-9 flex items-end justify-between gap-4 border-b border-[#d9dfd6] pb-6 sm:mt-12">
+                <span>
+                  <span className="block font-display text-4xl font-semibold sm:text-5xl">{p.dog}</span>
+                  <span className="mt-1 block text-lg text-[var(--text-body)]">{p.facts}</span>
+                </span>
+                <span className="text-base text-[var(--text-secondary)]">{copy.sample}</span>
               </span>
-              <span className="text-base text-[var(--text-secondary)]">{copy.sample}</span>
             </figcaption>
 
             <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
               <div className="pt-7 pb-6 lg:border-r lg:border-[#d9dfd6] lg:pr-14 lg:pb-14">
-                <h3 className="text-lg font-semibold">{p.dueLabel}</h3>
+                <h4 className="text-lg font-semibold">{p.dueLabel}</h4>
                 <ul className="mt-2">
                   {p.due.map((item) => (
                     <li
@@ -96,7 +111,7 @@ export function ProfileSection() {
 
               <div className="pb-10 lg:py-7">
                 <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-lg font-semibold">{p.weightLabel}</h3>
+                  <h4 className="text-lg font-semibold">{p.weightLabel}</h4>
                   <p className="text-lg text-[var(--text-body)]">{p.weightNote}</p>
                 </div>
                 <p className="mt-1 font-display text-4xl font-semibold">{p.weight}</p>
@@ -118,7 +133,7 @@ export function ProfileSection() {
                   <span>{p.weightDates[1]}</span>
                 </p>
 
-                <h3 className="mt-8 text-lg font-semibold">{p.filesLabel}</h3>
+                <h4 className="mt-8 text-lg font-semibold">{p.filesLabel}</h4>
                 <ul className="mt-1">
                   {p.files.map((file) => (
                     <li

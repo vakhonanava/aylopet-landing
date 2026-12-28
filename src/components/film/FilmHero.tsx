@@ -30,7 +30,12 @@ export function FilmHero({
         <div className="lg:w-[50%]">
           <h1 className="font-display text-[min(2.5rem,10vw)] font-semibold leading-[1.12] tracking-[-0.03em] text-balance sm:text-5xl lg:text-[clamp(2.9rem,4.4vw,5rem)]">
             {name}
-            {meaning ? <span className="mt-3 block text-[0.6em] leading-[1.25] tracking-[-0.015em]">{meaning}</span> : null}
+            {meaning ? (
+              <>
+                <span className="sr-only"> · </span>
+                <span className="mt-3 block text-[0.6em] leading-[1.25] tracking-[-0.015em]">{meaning}</span>
+              </>
+            ) : null}
           </h1>
           {body ? <p className={`${lead} mt-5 max-w-lg text-[#dfe8df] lg:mt-6`}>{body}</p> : null}
           {children}

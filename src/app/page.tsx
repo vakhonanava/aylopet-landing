@@ -8,6 +8,8 @@ import { OfferSection } from "@/components/home/OfferSection";
 import { PartnersSection } from "@/components/home/PartnersSection";
 import { ProfileSection } from "@/components/home/ProfileSection";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
+import { TrustSection } from "@/components/home/TrustSection";
+import { ValueSection } from "@/components/home/ValueSection";
 import { ScarcityBar } from "@/components/sections/ScarcityBar";
 import { StickyMobileCta } from "@/components/layout/StickyMobileCta";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
@@ -30,12 +32,14 @@ export default function Home() {
         <FilmStory />
         <ProfileSection />
         <AskSection />
+        <ValueSection />
         <FoodPriceSection />
         <FoundersSection />
         <OfferSection />
         <ReviewsSection />
         <FaqSection />
         <PartnersSection />
+        <TrustSection />
         <CloseSection>
           <ScarcityBar />
         </CloseSection>
