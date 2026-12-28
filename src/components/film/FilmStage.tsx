@@ -171,7 +171,7 @@ export function FilmStage({
               if (videos[i].readyState >= 2 && videos[i].currentTime > 0) return videos[i];
               return stills[i].complete && stills[i].naturalWidth ? stills[i] : null;
             }),
-            ...moves.map((move) => () => (move?.ready() ? move.video : null)),
+            ...moves.map((move) => () => move?.picture() ?? null),
           ],
           depths,
         );

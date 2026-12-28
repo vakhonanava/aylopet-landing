@@ -7,9 +7,10 @@ export interface FilmMove {
   /** Resolves when the move can be shown, or could not be loaded. Calling it again starts nothing new. */
   load: () => Promise<void>;
   ready: () => boolean;
-  /** Goes to a point of the move, 0 to 1. */
+  /** Which point of the move to show next, 0 to 1. */
   seek: (at: number) => void;
-  video: HTMLVideoElement;
+  /** The video with the last picture it has reached. It goes on to the next one when the caller is done with it. */
+  picture: () => HTMLVideoElement | null;
   dispose: () => void;
 }
 
@@ -23,7 +24,11 @@ export function createFilmMove(src: string): FilmMove {
   let wanted = 0;
   let url = "";
 
-  /** One jump at a time: a new one would cancel the picture that is just being decoded. */
+  /**
+   * One jump at a time: a new one would cancel the picture that is just being decoded. And only after
+   * the picture before it was drawn: in a fast travel the video is on its way again with every frame,
+   * and would never have one to show.
+   */
   const go = () => {
     if (video.seeking) return;
     const last = Math.round(video.duration / FRAME) - 1;
@@ -49,22 +54,22 @@ export function createFilmMove(src: string): FilmMove {
         () => {},
       );
       await settled;
-      if (video.error) return;
-      video.addEventListener("seeked", go);
-      ready = true;
-      go();
+      ready = !video.error;
     } catch {
       // Without the move, the two shots dissolve into each other.
     }
   };
 
   return {
-    video,
     load: () => (loaded ??= start()),
     ready: () => ready,
     seek: (at) => {
       wanted = at;
-      if (ready) go();
+    },
+    picture: () => {
+      if (!ready) return null;
+      queueMicrotask(go);
+      return video;
     },
     dispose: () => {
       loading.abort();
