@@ -2,20 +2,22 @@
 
 import Image from "next/image";
 import { useEffect, useImperativeHandle, useRef, type CSSProperties, type Ref } from "react";
-import type { CameraState, FilmCamera } from "@/components/film/film-camera";
+import type { CameraState, FilmCamera, View } from "@/components/film/film-camera";
+import { createFilmMove, type FilmMove } from "@/components/film/film-move";
 import { useFilmPaused } from "@/components/film/film-pause";
-import { depthOf, SHOTS, stillOf, videoOf, type ShotName } from "@/components/film/shots";
+import { depthOf, moveOf, SHOTS, stillOf, videoOf, type Point, type ShotName } from "@/components/film/shots";
 
 export interface FilmStageHandle {
   /**
-   * 0 is the first shot, 1 the second and so on; in between, one dissolves into
-   * the other. Past the last shot the camera flies into its focus point.
+   * 0 is the first shot, 1 the second and so on; in between, the camera travels
+   * from one to the other. `open` is how far the picture has grown from its
+   * frame to the whole stage, 0 to 1.
    */
-  setProgress: (progress: number) => void;
+  setProgress: (progress: number, open?: number) => void;
 }
 
-/** The camera keeps moving forward through every shot, so the cuts feel like one move. */
 const PUSH_REST = 0.03;
+/** Where two shots dissolve, the camera keeps moving forward, so the cut feels like one move. */
 const PUSH_PER_SHOT = 0.1;
 const CALM = "(prefers-reduced-motion: reduce)";
 const SUBJECT_IN_VIEW = "*:[object-position:var(--narrow)]";
@@ -23,14 +25,15 @@ const ROOM_FOR_WORDS = `${SUBJECT_IN_VIEW} lg:*:[object-position:var(--wide)]`;
 
 /**
  * Filmed shots that fill the box around them. The stills are in the page from the start; the
- * film and the moving camera join once they are loaded, and stay away for
- * visitors who ask for less motion or save data.
+ * film, the moving camera and the moves between the shots join once they are loaded, and stay
+ * away for visitors who ask for less motion or save data.
  */
 export function FilmStage({
   shots,
   alt,
   preload = false,
   framed = false,
+  frame = "inset-0",
   ref,
 }: {
   shots: readonly ShotName[];
@@ -39,18 +42,22 @@ export function FilmStage({
   preload?: boolean;
   /** In a frame of its own, with no words over it. */
   framed?: boolean;
+  /** Classes that place the picture on the stage. */
+  frame?: string;
   ref?: Ref<FilmStageHandle>;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
+  const openRef = useRef(0);
   const cameraRef = useRef<FilmCamera>(null);
   const directRef = useRef<(progress: number) => void>(null);
   const paused = useFilmPaused();
   const pausedRef = useRef(paused);
 
   useImperativeHandle(ref, () => ({
-    setProgress: (progress) => {
+    setProgress: (progress, open = 0) => {
       progressRef.current = progress;
+      openRef.current = open;
       directRef.current?.(progress);
     },
   }));
@@ -65,41 +72,91 @@ export function FilmStage({
     const calm = window.matchMedia(CALM).matches;
     const still = calm || !!connection?.saveData;
     const small = window.matchMedia("(max-width: 1023px)").matches;
+    const crops = shots.map((name) => (small || framed ? SHOTS[name].narrow : SHOTS[name].wide));
+    const moves = shots.slice(1).map((to, i): FilmMove | null => {
+      const src = still ? null : moveOf(shots[i], to, small);
+      return src ? createFilmMove(src) : null;
+    });
     let onScreen = false;
     let disposed = false;
+    let watched = -1;
+    let stay = 0;
+    /** The travel the camera is on, and whether the filmed move was there when it began. */
+    let travel = { from: -1, filmed: false };
 
-    const fetchVideo = (index: number) => {
-      const video = videos[index];
-      if (still || !video || video.src || SHOTS[shots[index]].photo) return;
-      video.muted = true;
-      video.src = videoOf(shots[index], small);
-      video.load();
+    const fetchVideo = (index: number) =>
+      new Promise<void>((resolve) => {
+        const video = videos[index];
+        if (still || !video || video.src) return resolve();
+        video.addEventListener("canplay", () => resolve(), { once: true });
+        video.addEventListener("error", () => resolve(), { once: true });
+        video.muted = true;
+        video.src = videoOf(shots[index], small);
+        video.load();
+      });
+
+    /**
+     * Only the shot being watched and the next one, each with the way that leads out of it,
+     * one after the other, so nobody downloads a film they never reach.
+     */
+    const prepared = new Set<number>();
+    const prepare = async (shot: number) => {
+      if (prepared.has(shot)) return;
+      prepared.add(shot);
+      await fetchVideo(shot);
+      if (!disposed) await moves[shot]?.load();
+      if (!disposed) await fetchVideo(shot + 1);
+      if (!disposed) await moves[shot + 1]?.load();
+    };
+
+    /** Not right away: a jump passes several shots on the way to one. */
+    const prepareSoon = (shot: number) => {
+      if (shot === watched) return;
+      watched = shot;
+      window.clearTimeout(stay);
+      stay = window.setTimeout(() => void prepare(shot), 200);
     };
 
     const direct = (progress: number) => {
-      const state = frame(progress, shots.length);
-      // Only the shot being watched and the one after it, so nobody downloads a film they never reach.
-      if (onScreen) [state.from, state.to].forEach(fetchVideo);
-      const seen = new Set(state.mix > 0 ? [state.from, state.to] : [state.from]);
+      const last = shots.length - 1;
+      const from = Math.max(0, Math.min(last, Math.floor(progress)));
+      const gone = progress - from;
+      if (onScreen) prepareSoon(from);
+      const move = from < last ? moves[from] : null;
+      const arrived = from !== travel.from && travel.filmed;
+      // A travel ends the way it began, even if the move arrives in the middle of it.
+      if (from !== travel.from || gone < 0.02) travel = { from, filmed: !!cameraRef.current && !!move?.ready() };
+      const { filmed } = travel;
+      const state = filmed && gone > 0 ? filmedTravel(from, gone, shots, crops) : dissolve(progress, from, shots, crops);
+      if (filmed) move?.seek(gone);
+      if (gone === 0) {
+        // The ways that lead out of this shot wait at the end where the camera would enter them.
+        moves[from - 1]?.seek(1);
+        state.soon = [from, from - 1].filter((i) => moves[i]?.ready()).map((i) => shots.length + i);
+      } else if (gone > 0.5 && from < last) state.soon = [from + 1];
+
+      const seen = [state.view, state.mix > 0 ? state.next : undefined];
       layers.forEach((layer, i) => {
-        const incoming = i === state.to && state.to !== state.from;
-        const push = calm ? 0 : state.push[incoming ? 1 : 0];
-        layer.style.opacity = seen.has(i) ? String(incoming ? state.mix : 1) : "0";
-        layer.style.transform = seen.has(i) ? `scale(${1 + push})` : "";
+        const view = seen.find((candidate) => candidate?.reel === i);
+        layer.style.opacity = view ? String(view === state.next ? state.mix : 1) : "0";
+        layer.style.transform = view ? `scale(${1 + (calm ? 0 : view.push)})` : "";
         const video = videos[i];
         if (still || !video.src) return;
-        if (onScreen && seen.has(i) && !pausedRef.current) {
+        if (view && onScreen && !pausedRef.current) {
           if (video.paused) video.play().catch(() => {});
         } else if (!video.paused) video.pause();
+        // Both ends of a move are the first picture of a shot, so the shot waits there.
+        if (!view && filmed && video.currentTime > 0) video.currentTime = 0;
       });
-      cameraRef.current?.set(state);
+      cameraRef.current?.set({ ...state, open: openRef.current }, filmed || arrived);
     };
     directRef.current = direct;
 
     const startCamera = async () => {
       if (still || cameraRef.current) return;
       const canvas = stage.querySelector("canvas");
-      if (!canvas) return;
+      const place = stage.querySelector<HTMLElement>("[data-place]");
+      if (!canvas || !place) return;
       try {
         const [{ createFilmCamera }, depths] = await Promise.all([
           import("@/components/film/film-camera"),
@@ -108,15 +165,15 @@ export function FilmStage({
         if (disposed || cameraRef.current) return;
         cameraRef.current = createFilmCamera(
           canvas,
-          shots.map((name, i) => ({
-            depth: depths[i],
-            focus: SHOTS[name].focus,
-            crop: small || framed ? SHOTS[name].narrow : SHOTS[name].wide,
-            picture: () => {
+          place,
+          [
+            ...shots.map((_, i) => () => {
               if (videos[i].readyState >= 2 && videos[i].currentTime > 0) return videos[i];
               return stills[i].complete && stills[i].naturalWidth ? stills[i] : null;
-            },
-          })),
+            }),
+            ...moves.map((move) => () => move?.picture() ?? null),
+          ],
+          depths,
         );
         cameraRef.current?.setSteady(pausedRef.current);
         cameraRef.current?.setRunning(onScreen);
@@ -130,7 +187,7 @@ export function FilmStage({
       ([entry]) => {
         if (!entry.isIntersecting) return;
         near.disconnect();
-        fetchVideo(0);
+        void prepare(0);
         void startCamera();
       },
       { rootMargin: "900px" },
@@ -152,12 +209,14 @@ export function FilmStage({
 
     return () => {
       disposed = true;
+      window.clearTimeout(stay);
       directRef.current = null;
       near.disconnect();
       visible.disconnect();
       window.removeEventListener("pointermove", look);
       cameraRef.current?.dispose();
       cameraRef.current = null;
+      moves.forEach((move) => move?.dispose());
     };
   }, [shots, framed]);
 
@@ -169,43 +228,45 @@ export function FilmStage({
 
   return (
     <div ref={stageRef} role="img" aria-label={alt} className="absolute inset-0 overflow-hidden bg-[var(--film)]">
-      {shots.map((name, i) => {
-        const { focus, wide, narrow } = SHOTS[name];
-        return (
-          <div
-            key={name}
-            data-shot
-            className={`absolute inset-0 ${framed ? SUBJECT_IN_VIEW : ROOM_FOR_WORDS}`}
-            style={
-              {
-                opacity: i ? 0 : 1,
-                transformOrigin: percent(focus),
-                "--wide": percent(wide),
-                "--narrow": percent(narrow),
-              } as CSSProperties
-            }
-          >
-            <Image
-              src={stillOf(name)}
-              alt=""
-              fill
-              sizes="100vw"
-              preload={preload && i === 0}
-              fetchPriority={preload && i === 0 ? "high" : undefined}
-              className="object-cover"
-            />
-            <video
-              muted
-              loop
-              playsInline
-              preload="none"
-              tabIndex={-1}
-              onPlaying={(event) => event.currentTarget.classList.remove("opacity-0")}
-              className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500"
-            />
-          </div>
-        );
-      })}
+      <div data-place className={`absolute overflow-hidden ${frame}`}>
+        {shots.map((name, i) => {
+          const { focus, wide, narrow } = SHOTS[name];
+          return (
+            <div
+              key={name}
+              data-shot
+              className={`absolute inset-0 ${framed ? SUBJECT_IN_VIEW : ROOM_FOR_WORDS}`}
+              style={
+                {
+                  opacity: i ? 0 : 1,
+                  transformOrigin: percent(focus),
+                  "--wide": percent(wide),
+                  "--narrow": percent(narrow),
+                } as CSSProperties
+              }
+            >
+              <Image
+                src={stillOf(name)}
+                alt=""
+                fill
+                sizes="100vw"
+                preload={preload && i === 0}
+                fetchPriority={preload && i === 0 ? "high" : undefined}
+                className="object-cover"
+              />
+              <video
+                muted
+                loop
+                playsInline
+                preload="none"
+                tabIndex={-1}
+                onPlaying={(event) => event.currentTarget.classList.remove("opacity-0")}
+                className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500"
+              />
+            </div>
+          );
+        })}
+      </div>
       <canvas className="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-700 data-live:opacity-100" />
     </div>
   );
@@ -213,18 +274,55 @@ export function FilmStage({
 
 const percent = ([x, y]: readonly [number, number]) => `${x * 100}% ${y * 100}%`;
 
-function frame(progress: number, count: number): CameraState {
-  const last = count - 1;
-  const from = Math.max(0, Math.min(last, Math.floor(progress)));
-  const to = Math.min(last, from + 1);
-  const gone = progress - from;
-  const t = Math.max(0, Math.min(1, (gone - 0.28) / 0.44));
-  const mix = to === from ? 0 : t * t * (3 - 2 * t);
+const smooth = (t: number) => {
+  const inside = Math.max(0, Math.min(1, t));
+  return inside * inside * (3 - 2 * inside);
+};
+
+function viewOf(shot: number, push: number, shots: readonly ShotName[], crops: readonly Point[]): View {
+  return { reel: shot, depth: shot, relief: 1, push, focus: SHOTS[shots[shot]].focus, crop: crops[shot] };
+}
+
+/** One shot dissolves into the next, while the camera pushes on through both. */
+function dissolve(
+  progress: number,
+  from: number,
+  shots: readonly ShotName[],
+  crops: readonly Point[],
+): CameraState {
   const push = (shot: number) => PUSH_REST + (progress - shot) * PUSH_PER_SHOT;
+  const view = (shot: number) => viewOf(shot, push(shot), shots, crops);
+  const mix = from === shots.length - 1 ? 0 : smooth((progress - from - 0.28) / 0.44);
   // Once the dissolve is over, the shot before it can stop.
-  if (mix === 1) return { from: to, to, mix: 0, push: [push(to), push(to)] };
-  const flight = from === last ? Math.max(0, gone) ** 3 * 9 : 0;
-  return { from, to, mix, push: [push(from) + flight, push(to)] };
+  if (mix === 1) return { view: view(from + 1), mix: 0 };
+  return mix ? { view: view(from), next: view(from + 1), mix } : { view: view(from), mix };
+}
+
+/** The camera leaves one shot and arrives in the next on film, without a cut. */
+function filmedTravel(
+  from: number,
+  gone: number,
+  shots: readonly ShotName[],
+  crops: readonly Point[],
+): CameraState {
+  const start = viewOf(from, PUSH_REST, shots, crops);
+  const end = viewOf(from + 1, PUSH_REST, shots, crops);
+  // The framing of the one shot turns into that of the other in the middle, where there is little to see.
+  const over = smooth((gone - 0.3) / 0.4);
+  const between = (a: Point, b: Point): Point => [a[0] + (b[0] - a[0]) * over, a[1] + (b[1] - a[1]) * over];
+  return {
+    view: {
+      reel: shots.length + from,
+      depth: gone < 0.5 ? from : from + 1,
+      // The depth maps belong to the two ends of the move. On the way the picture is flat.
+      relief: smooth(1 - Math.min(gone, 1 - gone) / 0.25),
+      push: PUSH_REST,
+      focus: between(start.focus, end.focus),
+      crop: between(start.crop, end.crop),
+    },
+    mix: 0,
+    away: Math.min(gone, 1 - gone),
+  };
 }
 
 function picture(src: string) {
