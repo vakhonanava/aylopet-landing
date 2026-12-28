@@ -21,6 +21,10 @@ const beatTitle =
 const filmLength = (travel: number) => SHOTS.length * REST + (SHOTS.length - 1) * travel;
 /** Seconds the camera takes for a whole travel when it finishes it by itself. */
 const UNAIDED = 2.4;
+/** Seconds a travel takes at least. A quick swipe over the page would be too short to see it. */
+const FLIGHT = 1.4;
+/** Seconds in which the camera gets going, and comes to rest. */
+const WEIGHT = 0.3;
 
 /**
  * The opening, the product tour and the evening at home are one film without a cut.
@@ -37,8 +41,7 @@ export function FilmStory({ children }: { children: ReactNode }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<FilmStageHandle>(null);
   const timelineRef = useRef<gsap.core.Timeline>(null);
-  /** Where the camera is: `scroll` counts shots, `opening` is the slow move in at the start. */
-  const camera = useRef({ scroll: 0, opening: 0 });
+  const camera = useRef<Camera>({ goal: 0, at: 0, speed: 0, reach: 0, opening: 0 });
   /** 0 is the opening, 1… are the beats, the last one is the evening at home. */
   const [index, setIndex] = useState(0);
   /** Nobody talks while the camera travels. */
@@ -46,9 +49,9 @@ export function FilmStory({ children }: { children: ReactNode }) {
   const count = SHOTS.length;
 
   const moveCamera = () => {
-    const { scroll, opening } = camera.current;
-    const open = reduceMotion ? 0 : openAt(scroll);
-    stageRef.current?.setProgress(scroll + opening, open);
+    const { at, opening } = camera.current;
+    const open = reduceMotion ? 0 : openAt(at);
+    stageRef.current?.setProgress(at + opening, open);
     filmRef.current?.style.setProperty("--open", String(open));
   };
 
@@ -69,26 +72,32 @@ export function FilmStory({ children }: { children: ReactNode }) {
           trigger: trackRef.current,
           start: "top top",
           end: "bottom bottom",
-          scrub: reduceMotion ? true : 0.6,
+          scrub: true,
           snap: reduceMotion ? undefined : finishTravels(travels, length),
-        },
-        onUpdate: () => {
-          moveCamera();
-          const nearest = Math.round(film.scroll);
-          const away = film.scroll - nearest;
-          const leaving = away * (timeline.scrollTrigger?.direction ?? 1) > 0;
-          setIndex(nearest);
-          setQuiet(!reduceMotion && Math.abs(away) > (leaving ? 0.04 : 0.14));
         },
       });
       travels.forEach(({ start, end }, i) => {
-        timeline.to(film, { scroll: i + 1 }, start);
+        timeline.to(film, { goal: i + 1 }, start);
         timeline.addLabel(`shot-${i + 1}`, end + REST / 3);
       });
       timeline.to({}, { duration: REST });
       // GSAP turns smooth scrolling off for the whole page. That is only needed while a travel finishes.
       [document.documentElement, document.body].forEach((element) => element.style.removeProperty("scroll-behavior"));
       timelineRef.current = timeline;
+
+      const follow = (_: number, elapsed: number) => {
+        if (film.at === film.goal) return;
+        followScroll(film, reduceMotion ? 0 : elapsed / 1000);
+        moveCamera();
+        const nearest = Math.round(film.at);
+        const away = film.at - nearest;
+        const leaving = away * film.speed > 0;
+        const passing = Math.abs(film.goal - film.at) > 0.2;
+        setIndex(nearest);
+        setQuiet(!reduceMotion && (passing || Math.abs(away) > (leaving ? 0.04 : 0.14)));
+      };
+      gsap.ticker.add(follow);
+      return () => gsap.ticker.remove(follow);
     },
     { scope: sectionRef, dependencies: [reduceMotion], revertOnUpdate: true },
   );
@@ -111,7 +120,7 @@ export function FilmStory({ children }: { children: ReactNode }) {
 
   useGSAP(
     () => {
-      const direction = timelineRef.current?.scrollTrigger?.direction ?? 1;
+      const direction = camera.current.speed < 0 ? -1 : 1;
       const still = reduceMotion;
       gsap.utils.toArray<HTMLElement>("[data-beat]").forEach((panel, i) => {
         const visible = Number(gsap.getProperty(panel, "opacity"));
@@ -287,9 +296,43 @@ export function FilmStory({ children }: { children: ReactNode }) {
   );
 }
 
+/** Everything here counts shots: 0 is the first one, 1 the second, and in between the camera travels. */
+interface Camera {
+  /** Where the scroll wants the camera, where it is, and how far it goes in a second. */
+  goal: number;
+  at: number;
+  speed: number;
+  /** The longest way it had before it since it last stood still. */
+  reach: number;
+  /** The slow move in at the start. */
+  opening: number;
+}
+
+/**
+ * Takes the camera towards the scroll as if it were heavy: it starts and stops softly, and has a top
+ * speed. With several shots to go it is faster, so nobody waits for the end of a long way.
+ */
+function followScroll(film: Camera, seconds: number) {
+  const way = film.goal - film.at;
+  film.reach = Math.max(1, film.reach, Math.abs(way));
+  // A page that opens further down, or jumps, does not fly through everything before it.
+  const jump = film.speed === 0 && Math.abs(way) > 1.5;
+  if (!seconds || jump || (Math.abs(way) < 0.003 && Math.abs(film.speed) < 0.05)) {
+    Object.assign(film, { at: film.goal, speed: 0, reach: 0 });
+    return;
+  }
+  // A critically damped spring. Its pull stops growing at the distance that keeps it at the top speed.
+  const pull = 2 / WEIGHT;
+  const ahead = gsap.utils.clamp(-1, 1, way / ((film.reach / FLIGHT) * WEIGHT)) * (film.reach / FLIGHT) * WEIGHT;
+  const swing = film.speed - pull * ahead;
+  const rest = Math.exp(-pull * seconds);
+  film.at += ahead + (swing * seconds - ahead) * rest;
+  film.speed = (film.speed - pull * swing * seconds) * rest;
+}
+
 /** The picture grows to the whole screen while the camera travels: how far, at this point of the film. */
-function openAt(scroll: number) {
-  const away = Math.abs(scroll - Math.round(scroll));
+function openAt(at: number) {
+  const away = Math.abs(at - Math.round(at));
   const t = gsap.utils.clamp(0, 1, (away - 0.03) / 0.3);
   return t * t * (3 - 2 * t);
 }
