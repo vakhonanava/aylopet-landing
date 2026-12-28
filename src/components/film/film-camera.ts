@@ -32,6 +32,8 @@ export interface CameraState {
   soon?: readonly number[];
   /** 0: the picture keeps to its frame. 1: it has opened up to the whole canvas. */
   open?: number;
+  /** On a filmed travel: how far the camera is from the nearer end of it, 0 to 0.5. */
+  away?: number;
 }
 
 export interface FilmCamera {
@@ -121,6 +123,8 @@ void main() {
 const LOOK_REACH = 0.016;
 /** Milliseconds in which one picture melts into another picture of the same moment. */
 const MELT = 280;
+/** How far into a travel that may reach. After this, a fast viewer would see the same dog twice. */
+const MELT_WAY = 0.06;
 /** Milliseconds between pictures at rest: every second frame of a 60 Hz screen. */
 const REST_FRAME = 32;
 
@@ -274,7 +278,7 @@ export function createFilmCamera(
     eye.y += (wanted.y + sway.y - eye.y) * follow;
 
     if (!state) return;
-    const melted = melting ? (now - melting.since) / MELT : 1;
+    const melted = melting ? Math.max((now - melting.since) / MELT, (state.away ?? 0) / MELT_WAY) : 1;
     if (melting && (melted >= 1 || !films[melting.view.reel].shown)) melting = null;
     const [first, second, mix] = melting
       ? [melting.view, state.view, Math.max(0, melted)]

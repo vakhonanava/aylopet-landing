@@ -321,6 +321,7 @@ function filmedTravel(
       crop: between(start.crop, end.crop),
     },
     mix: 0,
+    away: Math.min(gone, 1 - gone),
   };
 }
 
